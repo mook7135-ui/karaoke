@@ -27,6 +27,7 @@ header .sp{flex:1}
 .btn.gold{background:linear-gradient(135deg,#d9b56d,#b98d3e);color:#2a1219}
 .btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line)}
 .btn.big{font-size:22px;padding:18px 30px}
+.btn.wine{background:var(--wine);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:left;color:var(--txt);cursor:pointer;font-family:inherit}
 .card .em{font-size:34px}.card .nm{font-size:22px;font-weight:900;margin-top:8px}.card .ct{color:var(--mut);font-size:15px;margin-top:2px}
@@ -36,6 +37,7 @@ header .sp{flex:1}
 h2{font-size:26px;margin:4px 0 4px;color:var(--gold2)}
 h2 small{font-size:16px;color:var(--mut);font-weight:600}
 .crumb{color:var(--gold);font-weight:800;cursor:pointer;font-size:17px;display:inline-block;margin-bottom:8px}
+.homebtn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:14px 24px;font-size:20px;font-weight:900;cursor:pointer;background:rgba(255,255,255,.1);color:var(--gold2);font-family:inherit;margin-bottom:12px}
 .kbox{position:relative;background:#120a0d;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px}
 canvas{display:block;width:100%}
 .cue{position:absolute;left:14px;top:10px;font-size:19px;font-weight:900;text-shadow:0 2px 6px #000}
@@ -68,7 +70,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요</div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요</div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -254,16 +256,16 @@ var K = null, MRCACHE = {};
 function song(i){
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
-  $('view').innerHTML = '<span class="crumb" onclick="home()">‹ 노래 목록</span>' +
+  $('view').innerHTML = '<button class="homebtn" onclick="home()">🏠 처음으로</button>' +
     '<h2>🎤 ' + esc(k.title) + ' <small>' + esc(k.artist) + '</small></h2>' +
     '<div class="note">반주만 나와요. <b style="color:var(--gold)">금색 막대</b>가 원래 멜로디, <b style="color:var(--bad)">분홍 점</b>이 내 목소리예요. 맞으면 <b style="color:var(--ok)">초록</b>으로 바뀌어요.</div>' +
     '<div class="lybox" id="lyBox"><div class="lycur" id="lyCur">가사를 불러오는 중…</div><div class="lynext" id="lyNext"></div></div>' +
     '<div class="kbox"><canvas id="kc"></canvas><div class="cue" id="kCue">준비 중…</div></div>' +
-    '<div class="bar"><button class="btn gold big" id="kStart" disabled>🎤 시작</button><button class="btn ghost" id="kStop">■ 그만 부르고 점수 보기</button>' +
+    '<div class="bar"><button class="btn gold big" id="kStart" disabled>🎤 시작</button><button class="btn wine big" id="kRe">↻ 처음부터 다시</button><button class="btn ghost big" id="kStop">■ 그만, 점수 보기</button>' +
     '<label class="chk"><input type="checkbox" id="kRec" checked> 녹음도 저장</label><label class="vol">🔊 반주 <input type="range" id="kVol" min="0" max="100" value="85"></label></div>' +
     MICROW + '<div class="msg" id="kMsg">반주를 받는 중… (처음엔 10~20초 걸려요)</div><div id="kResult"></div>' +
     '<div class="panel" id="lyPanel"><b style="color:var(--gold2)">📝 가사</b><div class="note">가사를 찾는 중…</div></div>';
-  $('kStart').onclick = kStart; $('kStop').onclick = kFinish;
+  $('kStart').onclick = kStart; $('kStop').onclick = kFinish; $('kRe').onclick = kRestart;
   $('kVol').oninput = function(){ if (K && K.mr) K.mr.volume = this.value / 100; };
   kResize(); window.onresize = kResize;
   api({api:'mel', id:k.mel}).then(function(j){ if (K && K.k === k) { K.mel = j.mel; if (K.ly && K.ly.lines.length && !K.ly.times) { K.ly.times = autoTimes(K.ly.lines.length, K.mel); K.ly.auto = true; lyPanel(); } kReady(); } }).catch(function(e){ $('kMsg').textContent = '멜로디 정보를 불러오지 못했어요 (' + e.message + ').'; });
@@ -312,6 +314,14 @@ function kStart(){
     $('kStart').disabled = false;
     msg.innerHTML = '마이크를 켜지 못했어요 (' + esc(e.name || e) + '). 마이크 사용을 <b>허용</b>해 주세요. 이미 “차단”을 눌렀다면 주소창 왼쪽 자물쇠(또는 설정) → 마이크 → 허용으로 바꾼 뒤 다시 눌러 주세요.';
   });
+}
+function kRestart(){
+  if (!K) return;
+  var wasRun = K.run;
+  K.rec = null; K.chunks = [];
+  kStopAll(); K.done = false; K.U = []; K.tShow = 0; $('kResult').innerHTML = '';
+  $('kStart').disabled = !K.mrUrl;
+  if (K.mrUrl) kStart(); else $('kMsg').textContent = '반주를 아직 받는 중이에요. 잠시 후 다시 눌러 주세요.';
 }
 function kSample(){
   if (!K || !K.run) return;
