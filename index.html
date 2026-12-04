@@ -248,7 +248,8 @@ function lyPanel(){
   var L = K.ly.lines;
   if (!L.length) {
     P.innerHTML = '<b style="color:var(--gold2)">📝 가사 넣기</b><div class="note">멜론·벅스 같은 음원 사이트에서 이 노래 가사를 복사해 아래 칸에 붙여 넣고 <b>저장</b>을 누르세요. 줄마다 시간은 자동으로 맞춰지고, 한 번 저장하면 모든 기기에서 나와요.</div>' +
-      '<div class="bar" style="justify-content:flex-start"><button class="btn wine big" onclick="lyFind()">🔎 이 노래 가사 찾기 (네이버)</button></div>' +
+      '<div class="bar" style="justify-content:flex-start"><button class="btn wine big" onclick="lyFind()">① 🔎 이 노래 가사 찾기 (네이버)</button><button class="btn gold big" onclick="lyClip()">② 📋 복사한 가사 바로 넣기</button></div>' +
+      '<div class="note">①을 눌러 네이버에서 가사를 복사하고 돌아와 ②만 누르면 붙여넣기와 저장이 한 번에 돼요. (처음 한 번은 “붙여넣기 허용”을 물어보면 <b>허용</b>을 누르세요)</div>' +
       '<textarea id="lyIn" placeholder="여기에 가사를 붙여 넣으세요"></textarea><div class="bar"><button class="btn gold big" onclick="lySave()">💾 가사 저장</button></div><div class="note" id="lyMsg"></div>';
     return;
   }
@@ -256,6 +257,15 @@ function lyPanel(){
     '<div class="bar" style="justify-content:flex-start"><button class="btn ghost" onclick="tapStart()">⏱ 타이밍 맞추기</button><button class="btn ghost" onclick="lyEdit()">✏️ 가사 고치기</button>' + (K.ly.auto ? '' : '<button class="btn ghost" onclick="lyReauto()">↺ 자동으로 다시 맞추기</button>') + '</div>' +
     '<div class="note" id="lyMsg">' + (K.ly.auto ? '박자가 어긋나면 <b>타이밍 맞추기</b>로 반주를 들으며 줄이 시작될 때마다 버튼을 누르면 딱 맞아요.' : '') + '</div>' +
     '<div class="lyr">' + L.map(function(x, i){ return (K.ly.times ? '<span style="color:var(--mut);font-size:14px">' + fmt(K.ly.times[i]) + '</span>  ' : '') + esc(x); }).join('\n') + '</div>';
+}
+function lyClip(){
+  var m = $('lyMsg');
+  if (!navigator.clipboard || !navigator.clipboard.readText) { if (m) m.textContent = '이 기기에서는 바로 넣기가 안 돼요. 아래 칸을 길게 눌러 “붙여넣기” 한 뒤 저장을 누르세요.'; return; }
+  navigator.clipboard.readText().then(function(t){
+    t = String(t || '').trim();
+    if (t.split('\n').filter(function(x){ return x.trim(); }).length < 3) { if (m) m.textContent = '복사된 가사가 없어요. 네이버에서 가사 부분을 복사한 뒤 다시 눌러 주세요.'; return; }
+    $('lyIn').value = t; lySave();
+  }).catch(function(){ if (m) m.textContent = '붙여넣기가 허용되지 않았어요. 아래 칸을 길게 눌러 “붙여넣기” 한 뒤 저장을 누르세요.'; });
 }
 function lyFind(){ if (!K) return; window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(K.k.artist + ' ' + K.k.title + ' 가사'), '_blank'); }
 function lyEdit(){ var P = $('lyPanel'); P.innerHTML = '<b style="color:var(--gold2)">✏️ 가사 고치기</b><textarea id="lyIn"></textarea><div class="bar"><button class="btn gold" onclick="lySave()">💾 저장</button><button class="btn ghost" onclick="lyPanel()">취소</button></div><div class="note" id="lyMsg"></div>'; $('lyIn').value = K.ly.lines.join('\n'); }
@@ -270,7 +280,7 @@ function lyStore(times){
   try { localStorage.setItem('lyc_' + K.k.orig, JSON.stringify({lyr:body.text, times:body.times, saved:true})); } catch (e) {}
   var msg = $('lyMsg'); if (msg) msg.textContent = '저장 중…';
   fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:KEY, api:'lyrsave', id:K.k.orig, text:body.text, times:body.times})})
-    .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err); var m = $('lyMsg'); if (m) m.textContent = '✅ 드라이브에 저장했어요. 다른 기기에서도 나와요.'; })
+    .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err); var m = $('lyMsg'); if (m) m.innerHTML = '✅ 드라이브에 저장했어요. 다른 기기에서도 나와요.' + (K.i + 1 < LIST.length ? ' <button class="btn gold big" onclick="song(' + (K.i + 1) + ')">다음 노래 ▶ ' + esc(LIST[K.i + 1].title) + '</button>' : ''); })
     .catch(function(){ var m = $('lyMsg'); if (m) m.textContent = '✅ 이 기기에 저장했어요. (드라이브 저장은 아직 준비 중이라, 다른 기기에서는 다시 넣어야 해요)'; });
 }
 function tapStart(){
@@ -354,7 +364,7 @@ function ccMr(id){ return ccGet('mr_' + id).then(function(b){ if (b && b.size) r
 function song(i){
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
-  $('view').innerHTML = '<button class="homebtn" onclick="home()">🏠 처음으로</button>' +
+  $('view').innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="homebtn" onclick="home()">🏠 처음으로</button>' + (i + 1 < LIST.length ? '<button class="homebtn" onclick="song(' + (i + 1) + ')">다음 노래 ▶ <small style="opacity:.7">' + esc(LIST[i + 1].title) + '</small></button>' : '') + '</div>' +
     '<h2>🎤 ' + esc(k.title) + ' <small>' + esc(k.artist) + '</small></h2>' +
     '<div class="bar" style="justify-content:flex-start"><button class="btn big modeb" id="modeMr" onclick="kMode(\'mr\')">🎤 반주만 듣기</button><button class="btn big modeb" id="modeOrig" onclick="kMode(\'orig\')">🎵 원곡(가수 목소리)으로 듣기</button></div>' +
     '<div class="note">위 버튼으로 <b>반주만</b> 또는 <b>원곡</b>을 고를 수 있어요(부르는 중에도 바꿀 수 있어요). <b style="color:var(--gold)">금색 막대</b>가 원래 멜로디, <b style="color:var(--bad)">분홍 점</b>이 내 목소리예요. 맞으면 <b style="color:var(--ok)">초록</b>으로 바뀌어요.</div>' +
