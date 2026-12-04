@@ -90,9 +90,9 @@ function home(){
     if (!LIST.length) h += '<div class="panel note">아직 반주(MR)가 준비된 노래가 없어요. Claude에게 “○○ 노래 MR 만들어줘”라고 하세요.</div>';
     else h += '<div class="grid">' + LIST.map(function(k, i){ return '<button class="card" onclick="song(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
-      '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
+      MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
-    $('view').innerHTML = h;
+    $('view').innerHTML = h; fillMicsIfAllowed();
   }).catch(function(e){
     if (String(e.message) == 'key') { try { localStorage.removeItem('kk'); } catch (x) {} KEY = ''; return keyView('열쇠가 맞지 않아요. 다시 넣어 주세요.'); }
     $('view').innerHTML = '<div class="panel note">노래 목록을 불러오지 못했어요 (' + esc(e.message) + '). 인터넷 연결을 확인하고 <button class="btn ghost" onclick="home()">다시 시도</button></div>';
@@ -105,13 +105,36 @@ function keyView(err){
 }
 function saveKey(){ var v = ($('kIn').value || '').trim().replace(/[^A-Za-z0-9]/g, ''); if (!v) return; KEY = v; try { localStorage.setItem('kk', v); } catch (e) {} home(); }
 
+
+/* ---------- 마이크 고르기 ---------- */
+function micId(){ try { return localStorage.getItem('mic') || ''; } catch (e) { return ''; } }
+function micCons(){ var id = micId(); var a = {echoCancellation:true, noiseSuppression:false, autoGainControl:false}; a.deviceId = id ? {exact:id} : {ideal:'default'}; return {audio:a}; }
+function getMic(){
+  return navigator.mediaDevices.getUserMedia(micCons()).catch(function(e){
+    if (micId() && (e.name == 'OverconstrainedError' || e.name == 'NotFoundError')) { try { localStorage.removeItem('mic'); } catch (x) {} return navigator.mediaDevices.getUserMedia(micCons()); }
+    throw e;
+  }).then(function(st){ fillMics(st); return st; });
+}
+function fillMics(st){
+  var sel = $('micSel'); if (!sel || !navigator.mediaDevices.enumerateDevices) return;
+  var cur = st && st.getAudioTracks()[0] ? st.getAudioTracks()[0].getSettings().deviceId : micId();
+  navigator.mediaDevices.enumerateDevices().then(function(ds){
+    var ins = ds.filter(function(d){ return d.kind == 'audioinput' && d.deviceId != 'communications'; });
+    sel.innerHTML = ins.map(function(d, i){ return '<option value="' + esc(d.deviceId) + '"' + (d.deviceId == cur ? ' selected' : '') + '>' + esc((d.label || ('마이크 ' + (i + 1))).replace(/^기본값 - /, '기본 마이크 - ').replace(/^Default - /, '기본 마이크 - ')) + '</option>'; }).join('');
+    $('micRow').classList.remove('hide');
+  });
+}
+function fillMicsIfAllowed(){ try { navigator.mediaDevices.enumerateDevices().then(function(ds){ if (ds.some(function(d){ return d.kind == 'audioinput' && d.label; })) fillMics(null); }); } catch (e) {} }
+function micChanged(){ try { localStorage.setItem('mic', $('micSel').value); } catch (e) {} if (MT) { mtStop(); mtStart(); } }
+var MICROW = '<div class="vol hide" id="micRow" style="justify-content:center;margin:8px 0">🎙 마이크 <select id="micSel" onchange="micChanged()" style="font-size:16px;padding:8px;border-radius:10px;background:#120a0d;color:var(--txt);border:1px solid var(--line);max-width:420px"></select></div>';
+
 /* ---------- 마이크 시험 ---------- */
 var MT = null;
 function mtToggle(){ if (MT) return mtStop(); mtStart(); }
 function mtStart(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('mtMsg').textContent = '이 브라우저에서는 마이크를 쓸 수 없어요.'; return; }
   var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}}).then(function(st){
+  getMic().then(function(st){
     var an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(st).connect(an);
     var buf = new Float32Array(an.fftSize);
     MT = {ac:ac, st:st, iv:setInterval(function(){
@@ -136,7 +159,7 @@ function song(i){
     '<div class="kbox"><canvas id="kc"></canvas><div class="cue" id="kCue">준비 중…</div></div>' +
     '<div class="bar"><button class="btn gold big" id="kStart" disabled>🎤 시작</button><button class="btn ghost" id="kStop">■ 그만 부르고 점수 보기</button>' +
     '<label class="chk"><input type="checkbox" id="kRec" checked> 녹음도 저장</label><label class="vol">🔊 반주 <input type="range" id="kVol" min="0" max="100" value="85"></label></div>' +
-    '<div class="msg" id="kMsg">반주를 받는 중… (처음엔 10~20초 걸려요)</div><div id="kResult"></div>' +
+    MICROW + '<div class="msg" id="kMsg">반주를 받는 중… (처음엔 10~20초 걸려요)</div><div id="kResult"></div>' +
     '<div class="panel"><b style="color:var(--gold2)">📝 가사</b><div class="lyr" id="kLyr">가사를 찾는 중…</div></div>';
   $('kStart').onclick = kStart; $('kStop').onclick = kFinish;
   $('kVol').oninput = function(){ if (K && K.mr) K.mr.volume = this.value / 100; };
@@ -150,7 +173,7 @@ function song(i){
     }).catch(function(e){ $('kMsg').textContent = '반주를 불러오지 못했어요 (' + e.message + ').'; });
   }
   api({api:'lyr', id:k.orig}).then(function(j){ $('kLyr').textContent = j.lyr || '이 노래 파일에는 가사가 들어 있지 않아요.'; }).catch(function(){ $('kLyr').textContent = '가사를 불러오지 못했어요.'; });
-  kReady(); kDraw();
+  kReady(); kDraw(); fillMicsIfAllowed();
 }
 function kReady(){
   if (!K || !K.mel || !K.mrUrl) return;
@@ -170,7 +193,7 @@ function kStart(){
   K.mr = new Audio(K.mrUrl); K.mr.volume = $('kVol').value / 100; K.mr.preload = 'auto';
   var unlock = K.mr.play(); if (unlock && unlock.then) unlock.then(function(){ if (!K.run) K.mr.pause(); }).catch(function(){});
   $('kStart').disabled = true; msg.textContent = '마이크를 켜는 중…';
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}}).then(function(stream){
+  getMic().then(function(stream){
     K.stream = stream;
     var src = K.ac.createMediaStreamSource(stream); K.an = K.ac.createAnalyser(); K.an.fftSize = 2048; src.connect(K.an);
     K.buf = new Float32Array(K.an.fftSize); K.chunks = []; K.rec = null;
