@@ -124,7 +124,8 @@ function lySet(text, times, saved){
   else if (loc && loc.text == text && !times && loc.times) times = loc.times;
   var lines = String(text || '').replace(/\r/g, '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x && !/^\[.*\]$/.test(x); });
   K.ly = {text:String(text || ''), lines:lines, times:(times && times.length == lines.length) ? times : null, auto:false};
-  if (lines.length && !K.ly.times && K.mel) { K.ly.times = autoTimes(lines.length, K.mel); K.ly.auto = true; }
+  if (!K.ly.times) K.ly.auto = true;
+  lyCompute();
   lyPanel(); lyDraw(-1);
 }
 function autoTimes(n, M){
@@ -139,18 +140,80 @@ function autoTimes(n, M){
   while (ph.length < n) { var li = 0, ld = 0; for (i = 0; i < ph.length; i++) { var dd = ph[i][1] - ph[i][0]; if (dd > ld) { ld = dd; li = i; } } var mid = (ph[li][0] + ph[li][1]) / 2; ph.splice(li, 1, [ph[li][0], mid], [mid, ph[li][1]]); }
   return ph.map(function(p){ return Math.round(p[0] * 100) / 100; });
 }
+// 멜로디(notes)에서 소리 덩어리(phrase)와 음절 시작점(onset)을 찾고, 가사 줄을 음절 수에 맞춰 배치
+function melOnsets(M){
+  var n = M.notes, hop = M.hop, ph = [], st = -1, last = -1, i;
+  for (i = 0; i < n.length; i++) if (n[i]) { if (st < 0 || (i - last) * hop > 0.25) { if (st >= 0) ph.push([st, last]); st = i; } last = i; }
+  if (st >= 0) ph.push([st, last]);
+  ph = ph.filter(function(p){ return (p[1] - p[0]) * hop >= 0.3; });
+  return ph.map(function(p){
+    var on = [], prev = null, cand = null, hold = 0;
+    for (var k = p[0]; k <= p[1]; k++) {
+      var v = n[k];
+      if (!v) { prev = null; continue; }
+      if (prev === null) { on.push(k * hop); prev = v; continue; }
+      if (Math.abs(v - prev) >= 0.8) { if (cand !== null && Math.abs(v - cand) < 0.5) hold++; else { cand = v; hold = 1; } if (hold >= 2) { on.push((k - 1) * hop); prev = v; cand = null; hold = 0; } }
+      else { cand = null; hold = 0; }
+    }
+    return {s:p[0] * hop, e:p[1] * hop, on:on};
+  });
+}
+function sylCount(line){ return Math.max(1, (line.match(/[가-힣]|[A-Za-z]+|[0-9]/g) || []).length); }
+function alignLines(lines, M){
+  var P = melOnsets(M), L = lines.length, np = P.length;
+  if (!np || !L) return null;
+  if (np < L) return null;
+  var syl = lines.map(sylCount), S = syl.reduce(function(a, b){ return a + b; }, 0);
+  var cum = [0]; for (var i = 0; i < np; i++) cum.push(cum[i] + P[i].on.length);
+  var r = cum[np] / S, INF = 1e18;
+  function cost(li, a, b){ // 줄 li가 phrase a..b-1 차지
+    var o = cum[b] - cum[a], want = syl[li] * r, c = (o - want) * (o - want) / Math.max(2, want);
+    for (var k = a + 1; k < b; k++) { var g = P[k].s - P[k - 1].e; if (g > 3.5) c += 40 + g * 5; else if (g > 1.6) c += 2; }
+    return c;
+  }
+  var D = [], B = [];
+  for (i = 0; i <= L; i++) { D.push(new Array(np + 1).fill(INF)); B.push(new Array(np + 1).fill(-1)); }
+  D[0][0] = 0;
+  for (var li = 1; li <= L; li++) for (var b = li; b <= np - (L - li); b++) {
+    var maxSpan = 12;
+    for (var a = Math.max(li - 1, b - maxSpan); a < b; a++) { if (D[li - 1][a] >= INF) continue; var v = D[li - 1][a] + cost(li - 1, a, b); if (v < D[li][b]) { D[li][b] = v; B[li][b] = a; } }
+  }
+  // 마지막 줄은 끝 phrase까지 (남는 phrase는 마지막 줄에 포함)
+  var bestB = np, starts = [], ends = []; var bcur = bestB;
+  for (li = L; li >= 1; li--) { var a2 = B[li][bcur]; if (a2 < 0) return null; starts.unshift(a2); ends.unshift(bcur); bcur = a2; }
+  return starts.map(function(a, i){ var seg = P.slice(a, ends[i]); var on = []; seg.forEach(function(p){ on = on.concat(p.on); }); return {t:Math.round(P[a].s * 100) / 100, end:Math.round(P[ends[i] - 1].e * 100) / 100, on:on.map(function(x){ return Math.round(x * 100) / 100; })}; });
+}
+
+function lyOnsetsFor(times){
+  var all = []; melOnsets(K.mel).forEach(function(p){ all = all.concat(p.on); });
+  return times.map(function(t0, i){ var t1 = i + 1 < times.length ? times[i + 1] : 1e9; return all.filter(function(x){ return x >= t0 - 0.15 && x < t1 - 0.15; }); });
+}
+function lyCompute(){
+  if (!K || !K.ly || !K.ly.lines.length || !K.mel) return;
+  if (K.ly.auto || !K.ly.times) {
+    var r = null; try { r = alignLines(K.ly.lines, K.mel); } catch (e) { r = null; }
+    if (r) { K.ly.times = r.map(function(x){ return x.t; }); K.ly.on = r.map(function(x){ return x.on; }); }
+    else { K.ly.times = autoTimes(K.ly.lines.length, K.mel); K.ly.on = null; }
+    K.ly.auto = true;
+  } else { try { K.ly.on = lyOnsetsFor(K.ly.times); } catch (e) { K.ly.on = null; } }
+}
+
 function lyDraw(t){
   var cur = $('lyCur'), nx = $('lyNext'); if (!cur || !K || !K.ly) return;
   var L = K.ly.lines, T = K.ly.times;
   if (!L.length) { cur.textContent = '🎵 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.innerHTML = '<span class="lyhint">아래 “가사 넣기”에 붙여 넣으면 노래방처럼 나와요</span>'; return; }
   if (!T || t < 0) { cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nx.textContent = L[1] || ''; return; }
-  var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.15) i = x;
+  var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.4) i = x;
   if (i < 0) {
     var left = T[0] - t; cur.style.background = 'none'; cur.style.color = 'var(--gold)';
     cur.textContent = left <= 3.5 ? ('●'.repeat(Math.max(1, Math.ceil(left))) + '  곧 시작해요') : '♪ 전주 중…';
     nx.textContent = L[0]; return;
   }
-  var end = (i + 1 < T.length ? T[i + 1] : T[i] + 6), span = Math.max(0.8, (end - T[i]) * 0.85), f = Math.max(0, Math.min(1, (t - T[i]) / span)) * 100;
+  var f, on = K.ly.on && K.ly.on[i];
+  if (on && on.length) {
+    if (t < on[0]) f = 0; else { var k = 0; while (k + 1 < on.length && on[k + 1] <= t) k++; var nx = k + 1 < on.length ? on[k + 1] : on[k] + 0.6; f = Math.min(1, (k + Math.min(1, (t - on[k]) / Math.max(0.15, nx - on[k]))) / on.length); }
+    f *= 100;
+  } else { var end = (i + 1 < T.length ? T[i + 1] : T[i] + 6), span = Math.max(0.8, (end - T[i]) * 0.85); f = Math.max(0, Math.min(1, (t - T[i]) / span)) * 100; }
   cur.textContent = L[i]; cur.style.color = 'transparent';
   cur.style.background = 'linear-gradient(90deg,#f0cf8a ' + f + '%,rgba(255,255,255,.6) ' + f + '%)';
   cur.style.webkitBackgroundClip = 'text'; cur.style.backgroundClip = 'text';
@@ -170,7 +233,7 @@ function lyPanel(){
     '<div class="lyr">' + L.map(function(x, i){ return (K.ly.times ? '<span style="color:var(--mut);font-size:14px">' + fmt(K.ly.times[i]) + '</span>  ' : '') + esc(x); }).join('\n') + '</div>';
 }
 function lyEdit(){ var P = $('lyPanel'); P.innerHTML = '<b style="color:var(--gold2)">✏️ 가사 고치기</b><textarea id="lyIn"></textarea><div class="bar"><button class="btn gold" onclick="lySave()">💾 저장</button><button class="btn ghost" onclick="lyPanel()">취소</button></div><div class="note" id="lyMsg"></div>'; $('lyIn').value = K.ly.lines.join('\n'); }
-function lyReauto(){ K.ly.times = autoTimes(K.ly.lines.length, K.mel); K.ly.auto = true; lyStore(null); lyPanel(); }
+function lyReauto(){ K.ly.auto = true; K.ly.times = null; lyCompute(); lyStore(null); lyPanel(); }
 function lySave(){
   var t = ($('lyIn').value || '').trim(); if (!t) return;
   lySet(t, null, false); lyStore(null);
@@ -206,7 +269,7 @@ function tapCancel(){ if (K && K.tap) { K.tap.mr.pause(); K.tap = null; } docume
 function tapDone(){
   var T = K.tap; if (!T) return; T.mr.pause(); K.tap = null; document.onkeydown = null;
   if (T.t.length < K.ly.lines.length) { var a = autoTimes(K.ly.lines.length, K.mel) || []; for (var i = T.t.length; i < K.ly.lines.length; i++) T.t[i] = Math.max(a[i] || 0, (T.t[i - 1] || 0) + 1); }
-  K.ly.times = T.t; K.ly.auto = false; lyPanel(); lyStore(T.t); lyDraw(-1);
+  K.ly.times = T.t; K.ly.auto = false; lyCompute(); lyPanel(); lyStore(T.t); lyDraw(-1);
 }
 
 /* ---------- 마이크 고르기 ---------- */
@@ -268,7 +331,7 @@ function song(i){
   $('kStart').onclick = kStart; $('kStop').onclick = kFinish; $('kRe').onclick = kRestart;
   $('kVol').oninput = function(){ if (K && K.mr) K.mr.volume = this.value / 100; };
   kResize(); window.onresize = kResize;
-  api({api:'mel', id:k.mel}).then(function(j){ if (K && K.k === k) { K.mel = j.mel; if (K.ly && K.ly.lines.length && !K.ly.times) { K.ly.times = autoTimes(K.ly.lines.length, K.mel); K.ly.auto = true; lyPanel(); } kReady(); } }).catch(function(e){ $('kMsg').textContent = '멜로디 정보를 불러오지 못했어요 (' + e.message + ').'; });
+  api({api:'mel', id:k.mel}).then(function(j){ if (K && K.k === k) { K.mel = j.mel; if (K.ly && K.ly.lines.length) { lyCompute(); lyPanel(); } kReady(); } }).catch(function(e){ $('kMsg').textContent = '멜로디 정보를 불러오지 못했어요 (' + e.message + ').'; });
   if (MRCACHE[k.mr]) { K.mrUrl = MRCACHE[k.mr]; } else {
     api({api:'mr', id:k.mr}).then(function(j){
       var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
