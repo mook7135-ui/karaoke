@@ -224,7 +224,8 @@ function lyPanel(){
   var L = K.ly.lines;
   if (!L.length) {
     P.innerHTML = '<b style="color:var(--gold2)">📝 가사 넣기</b><div class="note">멜론·벅스 같은 음원 사이트에서 이 노래 가사를 복사해 아래 칸에 붙여 넣고 <b>저장</b>을 누르세요. 줄마다 시간은 자동으로 맞춰지고, 한 번 저장하면 모든 기기에서 나와요.</div>' +
-      '<textarea id="lyIn" placeholder="여기에 가사를 붙여 넣으세요"></textarea><div class="bar"><button class="btn gold" onclick="lySave()">💾 가사 저장</button></div><div class="note" id="lyMsg"></div>';
+      '<div class="bar" style="justify-content:flex-start"><button class="btn wine big" onclick="lyFind()">🔎 이 노래 가사 찾기 (네이버)</button></div>' +
+      '<textarea id="lyIn" placeholder="여기에 가사를 붙여 넣으세요"></textarea><div class="bar"><button class="btn gold big" onclick="lySave()">💾 가사 저장</button></div><div class="note" id="lyMsg"></div>';
     return;
   }
   P.innerHTML = '<b style="color:var(--gold2)">📝 가사</b> <span class="note">(' + L.length + '줄 · ' + (K.ly.auto ? '시간 자동 맞춤' : '시간 맞춤 완료') + ')</span>' +
@@ -232,6 +233,7 @@ function lyPanel(){
     '<div class="note" id="lyMsg">' + (K.ly.auto ? '박자가 어긋나면 <b>타이밍 맞추기</b>로 반주를 들으며 줄이 시작될 때마다 버튼을 누르면 딱 맞아요.' : '') + '</div>' +
     '<div class="lyr">' + L.map(function(x, i){ return (K.ly.times ? '<span style="color:var(--mut);font-size:14px">' + fmt(K.ly.times[i]) + '</span>  ' : '') + esc(x); }).join('\n') + '</div>';
 }
+function lyFind(){ if (!K) return; window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(K.k.artist + ' ' + K.k.title + ' 가사'), '_blank'); }
 function lyEdit(){ var P = $('lyPanel'); P.innerHTML = '<b style="color:var(--gold2)">✏️ 가사 고치기</b><textarea id="lyIn"></textarea><div class="bar"><button class="btn gold" onclick="lySave()">💾 저장</button><button class="btn ghost" onclick="lyPanel()">취소</button></div><div class="note" id="lyMsg"></div>'; $('lyIn').value = K.ly.lines.join('\n'); }
 function lyReauto(){ K.ly.auto = true; K.ly.times = null; lyCompute(); lyStore(null); lyPanel(); }
 function lySave(){
