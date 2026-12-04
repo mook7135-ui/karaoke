@@ -58,6 +58,7 @@ canvas{display:block;width:100%}
 .row b{width:52px;text-align:right}
 .meter{height:22px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dff9a,#d9b56d,#ff6b9b);transition:width .08s}
+.arts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.arts .art{font-size:17px;padding:10px 14px}.arts small{opacity:.6}
 input[type=text]{width:100%;font-size:20px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#120a0d;color:var(--txt)}
 .hide{display:none}
 .lybox{background:#120a0d;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px;text-align:center;min-height:104px}
@@ -96,7 +97,16 @@ function home(){
     LIST = j.list || [];
     var h = '';
     if (!LIST.length) h += '<div class="panel note">아직 반주(MR)가 준비된 노래가 없어요. Claude에게 “○○ 노래 MR 만들어줘”라고 하세요.</div>';
-    else h += '<div class="grid">' + LIST.map(function(k, i){ return '<button class="card" onclick="song(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
+    else {
+      var arts = {}; LIST.forEach(function(k){ arts[k.artist] = (arts[k.artist] || 0) + 1; });
+      h += '<div class="panel" style="margin-bottom:16px"><b style="font-size:20px">🔍 노래 찾기</b><div class="note">가수 이름이나 노래 제목을 넣고 <b>찾기</b>를 누르세요. 예: 김광석 / 소녀 / 이문세 소녀</div>' +
+        '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><input type="text" id="sQ" placeholder="가수 이름 또는 노래 제목" autocomplete="off" style="flex:1;min-width:200px" oninput="songFilter()" onkeydown="if(event.key==\'Enter\')songFilter()">' +
+        '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button></div>' +
+        '<div class="note" style="margin-top:12px">가수별로 보기</div><div class="arts">' +
+        Object.keys(arts).sort(function(a, b){ return a.localeCompare(b, 'ko'); }).map(function(a){ return '<button class="btn ghost art" onclick="songArtist(this.dataset.a)" data-a="' + esc(a) + '">' + esc(a) + ' <small>' + arts[a] + '</small></button>'; }).join('') +
+        '</div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div></div>';
+      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="song(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
+    }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
@@ -106,6 +116,20 @@ function home(){
     $('view').innerHTML = '<div class="panel note">노래 목록을 불러오지 못했어요 (' + esc(e.message) + '). 인터넷 연결을 확인하고 <button class="btn ghost" onclick="home()">다시 시도</button></div>';
   });
 }
+function sNorm(x){ return String(x || '').toLowerCase().replace(/[\s()\[\]'".,!?~\-]/g, ''); }
+function songShow(test, label){
+  var g = $('songGrid'); if (!g) return; var n = 0;
+  Array.prototype.forEach.call(g.children, function(c){ var ok = test(LIST[+c.dataset.i]); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+  $('sMsg').textContent = n ? label + ' ' + n + '곡' : label + ' — 찾는 노래가 없어요. 글자를 줄여서 다시 찾아 보세요.';
+  if (n) g.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function songFilter(){
+  var q = ($('sQ').value || '').trim(); if (!q) return songAll();
+  var toks = q.split(/\s+/).map(sNorm).filter(Boolean), whole = sNorm(q);
+  songShow(function(k){ var t = sNorm(k.artist) + '|' + sNorm(k.title); return t.indexOf(whole) >= 0 || (sNorm(k.artist) + sNorm(k.title)).indexOf(whole) >= 0 || toks.every(function(w){ return t.indexOf(w) >= 0; }); }, '“' + q + '” 찾은 노래');
+}
+function songArtist(a){ $('sQ').value = a; songShow(function(k){ return k.artist == a; }, a + ' 노래'); }
+function songAll(){ if ($('sQ')) $('sQ').value = ''; var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
 function keyView(err){
   $('view').innerHTML = '<div class="panel"><b style="font-size:20px">🔑 열쇠가 필요해요</b><div class="note">Claude가 알려 준 노래방 열쇠를 넣어 주세요. 한 번 넣으면 이 기기에서는 다시 묻지 않아요.</div>' +
     (err ? '<div class="note" style="color:var(--bad)">' + esc(err) + '</div>' : '') +
