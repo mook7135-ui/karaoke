@@ -28,9 +28,9 @@ header .sp{flex:1}
 .btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line)}
 .btn.big{font-size:22px;padding:18px 30px}
 .btn.wine{background:var(--wine);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:left;color:var(--txt);cursor:pointer;font-family:inherit}
-.card .em{font-size:34px}.card .nm{font-size:22px;font-weight:900;margin-top:8px}.card .ct{color:var(--mut);font-size:15px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0;text-align:left;color:var(--txt);cursor:pointer;font-family:inherit}
+.card .em{display:none}.card .nm{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .ct{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
 .note{color:var(--mut);font-size:15px;line-height:1.6}
 .note b{color:var(--txt)}
@@ -267,6 +267,7 @@ function lySave(){
 function lyStore(times){
   var body = {text:K.ly.lines.join('\n'), times:(K.ly.auto ? null : K.ly.times)};
   lyLocal(K.k.orig, body);
+  try { localStorage.setItem('lyc_' + K.k.orig, JSON.stringify({lyr:body.text, times:body.times, saved:true})); } catch (e) {}
   var msg = $('lyMsg'); if (msg) msg.textContent = '저장 중…';
   fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:KEY, api:'lyrsave', id:K.k.orig, text:body.text, times:body.times})})
     .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err); var m = $('lyMsg'); if (m) m.textContent = '✅ 드라이브에 저장했어요. 다른 기기에서도 나와요.'; })
@@ -342,6 +343,14 @@ function noteName(m){ var n = ['도','도#','레','레#','미','파','파#','솔
 
 /* ---------- 노래 화면 ---------- */
 var K = null, MRCACHE = {}, ORIGCACHE = {};
+/* 한 번 받은 반주·원곡·멜로디는 기기에 보관해서 다음부터 바로 열리게 */
+var CC = null;
+function ccOpen(){ if (!window.caches) return Promise.resolve(null); return CC || (CC = caches.open('kara-files-v1').catch(function(){ return null; })); }
+function ccGet(key){ return ccOpen().then(function(c){ return c ? c.match('/kc/' + encodeURIComponent(key)).then(function(r){ return r ? r.blob() : null; }) : null; }).catch(function(){ return null; }); }
+function ccPut(key, blob){ ccOpen().then(function(c){ if (c) return c.put('/kc/' + encodeURIComponent(key), new Response(blob)); }).catch(function(){}); }
+function b64Blob(b64, mime){ var bin = atob(b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x); return new Blob([a], {type:mime}); }
+function ccMel(id){ return ccGet('mel_' + id).then(function(b){ if (b) return b.text().then(JSON.parse); return api({api:'mel', id:id}).then(function(j){ ccPut('mel_' + id, new Blob([JSON.stringify(j.mel)], {type:'application/json'})); return j.mel; }); }); }
+function ccMr(id){ return ccGet('mr_' + id).then(function(b){ if (b && b.size) return b; return api({api:'mr', id:id}).then(function(j){ var bl = b64Blob(j.b64, j.mime || 'audio/mpeg'); ccPut('mr_' + id, bl); return bl; }); }); }
 function song(i){
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
@@ -353,22 +362,27 @@ function song(i){
     '<div class="kbox"><canvas id="kc"></canvas><div class="cue" id="kCue">준비 중…</div></div>' +
     '<div class="bar"><button class="btn gold big" id="kStart" disabled>🎤 시작</button><button class="btn wine big" id="kRe">↻ 처음부터 다시</button><button class="btn ghost big" id="kStop">■ 그만, 점수 보기</button>' +
     '<label class="chk"><input type="checkbox" id="kRec" checked> 녹음도 저장</label><label class="vol">🔊 소리 <input type="range" id="kVol" min="0" max="100" value="85"></label></div>' +
-    MICROW + '<div class="msg" id="kMsg">반주를 받는 중… (처음엔 10~20초 걸려요)</div><div id="kResult"></div>' +
+    MICROW + '<div class="msg" id="kMsg">반주를 받는 중… (이 노래 처음 한 번만 10~20초 걸려요)</div><div id="kResult"></div>' +
     '<div class="panel" id="lyPanel"><b style="color:var(--gold2)">📝 가사</b><div class="note">가사를 찾는 중…</div></div>';
   $('kStart').onclick = kStart; $('kStop').onclick = kFinish; $('kRe').onclick = kRestart;
   $('kVol').oninput = function(){ if (K && K.mr) K.mr.volume = this.value / 100; };
   kResize(); window.onresize = kResize;
-  api({api:'mel', id:k.mel}).then(function(j){ if (K && K.k === k) { K.mel = j.mel; if (K.ly && K.ly.lines.length) { lyCompute(); lyPanel(); } kReady(); } }).catch(function(e){ $('kMsg').textContent = '멜로디 정보를 불러오지 못했어요 (' + e.message + ').'; });
+  ccMel(k.mel).then(function(mel){ if (K && K.k === k) { K.mel = mel; if (K.ly && K.ly.lines.length) { lyCompute(); lyPanel(); } kReady(); } }).catch(function(e){ $('kMsg').textContent = '멜로디 정보를 불러오지 못했어요 (' + e.message + ').'; });
   if (MRCACHE[k.mr]) { K.mrUrl = MRCACHE[k.mr]; } else {
-    api({api:'mr', id:k.mr}).then(function(j){
-      var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
-      MRCACHE[k.mr] = URL.createObjectURL(new Blob([a], {type:j.mime || 'audio/mpeg'}));
+    ccMr(k.mr).then(function(bl){
+      MRCACHE[k.mr] = URL.createObjectURL(bl);
       if (K && K.k === k) { K.mrUrl = MRCACHE[k.mr]; kReady(); }
     }).catch(function(e){ $('kMsg').textContent = '반주를 불러오지 못했어요 (' + e.message + ').'; });
   }
   K.mode = kModeSaved(); kModeBtns(); if (K.mode == 'orig') kLoadOrig(k);
   K.ly = {lines:[], times:null};
-  api({api:'lyr', id:k.orig}).then(function(j){ lySet(j.lyr || '', j.times || null, !!j.saved); }).catch(function(){ lySet('', null, false); });
+  var lc = null; try { lc = JSON.parse(localStorage.getItem('lyc_' + k.orig) || 'null'); } catch (e) {}
+  if (lc) lySet(lc.lyr || '', lc.times || null, !!lc.saved);
+  api({api:'lyr', id:k.orig}).then(function(j){
+    var nw = {lyr:j.lyr || '', times:j.times || null, saved:!!j.saved};
+    try { localStorage.setItem('lyc_' + k.orig, JSON.stringify(nw)); } catch (e) {}
+    if (K && K.k === k && !K.run && !K.tap && (!lc || JSON.stringify(lc) != JSON.stringify(nw))) lySet(nw.lyr, nw.times, nw.saved);
+  }).catch(function(){ if (!lc) lySet('', null, false); });
   kReady(); kDraw(); fillMicsIfAllowed();
 }
 function kModeSaved(){ try { return localStorage.getItem('kmode') == 'orig' ? 'orig' : 'mr'; } catch (e) { return 'mr'; } }
@@ -380,7 +394,7 @@ function kModeBtns(){
 function kLoadOrig(k){
   if (ORIGCACHE[k.orig]) { K.origUrl = ORIGCACHE[k.orig]; return Promise.resolve(); }
   if (K.origLoading) return K.origLoading;
-  $('kMsg').textContent = '원곡을 받는 중… (처음엔 10~20초 걸려요)';
+  $('kMsg').textContent = '원곡을 받는 중… (이 노래 처음 한 번만 10~20초 걸려요)';
   var parts = [], mime = 'audio/mpeg';
   function one(n){
     return api({api:'src', id:k.orig, part:n}).then(function(j){
@@ -389,8 +403,11 @@ function kLoadOrig(k){
       return n + 1 < j.parts ? one(n + 1) : null;
     });
   }
-  K.origLoading = one(0).then(function(){
-    ORIGCACHE[k.orig] = URL.createObjectURL(new Blob(parts, {type:mime}));
+  K.origLoading = ccGet('og_' + k.orig).then(function(b){
+    if (b && b.size) return b;
+    return one(0).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); return bl; });
+  }).then(function(bl){
+    ORIGCACHE[k.orig] = URL.createObjectURL(bl);
     if (K && K.k === k) { K.origUrl = ORIGCACHE[k.orig]; K.origLoading = null; kReady(); kSwap(); }
   }).catch(function(e){ if (K && K.k === k) { K.origLoading = null; $('kMsg').textContent = '원곡을 불러오지 못했어요 (' + e.message + '). 반주로 불러 주세요.'; } });
   return K.origLoading;
