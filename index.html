@@ -89,12 +89,14 @@ if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.j
 
 /* ---------- 목록 ---------- */
 var LIST = [];
+/* 목록에서 뺀 노래 (사용자 요청: 어머니·love song·녹두꽃 — 김광석) */
+var HIDE = ['1uxAhtqh8QgjOnUglfizAU9GxxUoeAbiW', '1gjfGN70pOCXKsCfdaPbBW4aARgPteb13', '1feVFiT7ytMaRP8AdYn9J-ZAOdhlsfHmg'];
 function home(){
   kStopAll(); mtStop();
   if (!KEY) return keyView();
   $('view').innerHTML = '<div class="msg">노래 목록을 불러오는 중…</div>';
   api({api:'list'}).then(function(j){
-    LIST = j.list || [];
+    LIST = (j.list || []).filter(function(k){ return HIDE.indexOf(k.orig) < 0; });
     var h = '';
     if (!LIST.length) h += '<div class="panel note">아직 반주(MR)가 준비된 노래가 없어요. Claude에게 “○○ 노래 MR 만들어줘”라고 하세요.</div>';
     else {
