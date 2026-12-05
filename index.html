@@ -59,6 +59,7 @@ canvas{display:block;width:100%}
 .meter{height:22px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dff9a,#d9b56d,#ff6b9b);transition:width .08s}
 .arts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.arts .art{font-size:17px;padding:10px 14px}.arts small{opacity:.6}
+.lc{transition:color .08s}.lc.on{color:#f0cf8a}
 input[type=text]{width:100%;font-size:20px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#120a0d;color:var(--txt)}
 .hide{display:none}
 .lybox{background:#120a0d;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px;text-align:center;min-height:104px}
@@ -71,7 +72,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월5일 밤</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월6일</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -234,11 +235,11 @@ function lyDraw(t){
   var cur = $('lyCur'), nx = $('lyNext'); if (!cur || !K || !K.ly) return;
   if (t >= 0) t += lyOff();
   var L = K.ly.lines, T = K.ly.times;
-  if (!L.length) { cur.textContent = '🎵 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.innerHTML = '<span class="lyhint">아래 “가사 넣기”에 붙여 넣으면 노래방처럼 나와요</span>'; return; }
-  if (!T || t < 0) { cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nx.textContent = L[1] || ''; return; }
+  if (!L.length) { cur.dataset.li = ''; cur.textContent = '🎵 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.innerHTML = '<span class="lyhint">아래 “가사 넣기”에 붙여 넣으면 노래방처럼 나와요</span>'; return; }
+  if (!T || t < 0) { cur.dataset.li = ''; cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nx.textContent = L[1] || ''; return; }
   var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.4) i = x;
   if (i < 0) {
-    var left = T[0] - t; cur.style.background = 'none'; cur.style.color = 'var(--gold)';
+    cur.dataset.li = ''; var left = T[0] - t; cur.style.background = 'none'; cur.style.color = 'var(--gold)';
     cur.textContent = left <= 3.5 ? ('●'.repeat(Math.max(1, Math.ceil(left))) + '  곧 시작해요') : '♪ 전주 중…';
     nx.textContent = L[0]; return;
   }
@@ -247,9 +248,18 @@ function lyDraw(t){
     if (t < on[0]) f = 0; else { var k = 0; while (k + 1 < on.length && on[k + 1] <= t) k++; var nx = k + 1 < on.length ? on[k + 1] : on[k] + 0.6; f = Math.min(1, (k + Math.min(1, (t - on[k]) / Math.max(0.15, nx - on[k]))) / on.length); }
     f *= 100;
   } else { var end = (i + 1 < T.length ? T[i + 1] : T[i] + 6), span = Math.max(0.8, (end - T[i]) * 0.85); f = Math.max(0, Math.min(1, (t - T[i]) / span)) * 100; }
-  cur.textContent = L[i]; cur.style.color = 'transparent';
-  cur.style.background = 'linear-gradient(90deg,#f0cf8a ' + f + '%,rgba(255,255,255,.6) ' + f + '%)';
-  cur.style.webkitBackgroundClip = 'text'; cur.style.backgroundClip = 'text';
+  // 글자마다 따로 색칠 (아이패드 사파리는 글자 배경 그라데이션이 제때 다시 그려지지 않음)
+  if (cur.dataset.li != String(i) || cur.dataset.lt != L[i]) {
+    cur.dataset.li = String(i); cur.dataset.lt = L[i]; cur.dataset.n = '-1';
+    cur.style.background = 'none'; cur.style.color = 'rgba(255,255,255,.6)'; cur.style.webkitBackgroundClip = ''; cur.style.backgroundClip = '';
+    cur.innerHTML = Array.from(L[i]).map(function(ch){ return '<span class="lc">' + esc(ch) + '</span>'; }).join('');
+  }
+  var cs = cur.children, cnt = 0; for (var q = 0; q < cs.length; q++) if (cs[q].textContent.trim()) cnt++;
+  var n = Math.round(f / 100 * cnt);
+  if (cur.dataset.n != String(n)) {
+    cur.dataset.n = String(n); var seen = 0;
+    for (var q = 0; q < cs.length; q++) { var vis = cs[q].textContent.trim(); if (vis) seen++; cs[q].className = (vis ? seen <= n : seen < n && seen > 0 && seen <= n) ? 'lc on' : 'lc'; }
+  }
   nx.textContent = L[i + 1] || '';
 }
 function lyPanel(){
