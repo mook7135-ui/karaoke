@@ -395,7 +395,7 @@ function song(i){
   api({api:'lyr', id:k.orig}).then(function(j){
     var nw = {lyr:j.lyr || '', times:j.times || null, saved:!!j.saved};
     try { localStorage.setItem('lyc_' + k.orig, JSON.stringify(nw)); } catch (e) {}
-    if (K && K.k === k && !K.run && !K.tap && (!lc || JSON.stringify(lc) != JSON.stringify(nw))) lySet(nw.lyr, nw.times, nw.saved);
+    if (K && K.k === k && !K.tap && (!lc || JSON.stringify(lc) != JSON.stringify(nw))) lySet(nw.lyr, nw.times, nw.saved);
   }).catch(function(){ if (!lc) lySet('', null, false); });
   kReady(); kDraw(); fillMicsIfAllowed();
 }
