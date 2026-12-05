@@ -71,7 +71,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월5일 저녁</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월5일 밤</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -226,8 +226,13 @@ function lyCompute(){
   } else { try { K.ly.on = lyOnsetsFor(K.ly.times); } catch (e) { K.ly.on = null; } }
 }
 
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+function lyOff(){ try { var v = localStorage.getItem('lyoff'); if (v !== null) return +v; } catch (e) {} return isIOS() ? 0.5 : 0; }
+function lyOffSet(d){ var v = Math.round((lyOff() + d) * 10) / 10; v = Math.max(-2, Math.min(2, v)); try { localStorage.setItem('lyoff', v); } catch (e) {} lyOffShow(); }
+function lyOffShow(){ var e = $('lyOffV'); if (!e) return; var v = lyOff(); e.textContent = v == 0 ? '기본' : (v > 0 ? v.toFixed(1) + '초 빠르게' : (-v).toFixed(1) + '초 늦게'); }
 function lyDraw(t){
   var cur = $('lyCur'), nx = $('lyNext'); if (!cur || !K || !K.ly) return;
+  if (t >= 0) t += lyOff();
   var L = K.ly.lines, T = K.ly.times;
   if (!L.length) { cur.textContent = '🎵 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.innerHTML = '<span class="lyhint">아래 “가사 넣기”에 붙여 넣으면 노래방처럼 나와요</span>'; return; }
   if (!T || t < 0) { cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nx.textContent = L[1] || ''; return; }
@@ -376,8 +381,10 @@ function song(i){
     '<div class="kbox"><canvas id="kc"></canvas><div class="cue" id="kCue">준비 중…</div></div>' +
     '<div class="bar"><button class="btn gold big" id="kStart" disabled>🎤 시작</button><button class="btn wine big" id="kRe">↻ 처음부터 다시</button><button class="btn ghost big" id="kStop">■ 그만, 점수 보기</button>' +
     '<label class="chk"><input type="checkbox" id="kRec" checked> 녹음도 저장</label><label class="vol">🔊 소리 <input type="range" id="kVol" min="0" max="100" value="85"></label></div>' +
+    '<div class="bar" style="justify-content:flex-start;align-items:center"><span class="note" style="margin:0">📝 가사 타이밍</span><button class="btn ghost" onclick="lyOffSet(-0.1)">◀ 가사 늦게</button><b id="lyOffV" style="min-width:110px;text-align:center"></b><button class="btn ghost" onclick="lyOffSet(0.1)">가사 빠르게 ▶</button></div>' +
     MICROW + '<div class="msg" id="kMsg">반주를 받는 중… (이 노래 처음 한 번만 10~20초 걸려요)</div><div id="kResult"></div>' +
     '<div class="panel" id="lyPanel"><b style="color:var(--gold2)">📝 가사</b><div class="note">가사를 찾는 중…</div></div>';
+  lyOffShow();
   $('kStart').onclick = kStart; $('kStop').onclick = kFinish; $('kRe').onclick = kRestart;
   $('kVol').oninput = function(){ if (K && K.mr) K.mr.volume = this.value / 100; };
   kResize(); window.onresize = kResize;
