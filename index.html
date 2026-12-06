@@ -72,7 +72,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월6일</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월6일 오후</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -90,6 +90,13 @@ if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.j
 
 /* ---------- 목록 ---------- */
 var LIST = [];
+/* 가사가 없는 곡 (12월6일 기준) — 가사를 넣으면 이 기기에서 자동으로 빠짐 */
+var NOLYR = ["1jlkuIRU5_VgCN00JvGzsj0KN94irRK9Z", "1QVQRG2U1D87UrlJLOUnpSU_TimX7ekxB", "1a_RlGxND2z_Bnt1lcC8bzCR_bGfK9554", "1AqgxLOFJvuAllrrunapGND6oRaC4emuw", "1Qw8JO1DMplXqObcS9pqmRfn_iacRyngO", "1xYF5GJaq3pDl_-HcT_5571jw3pVsArbU", "1FSpzmiaDvrxQvvniAC9mOgiMPCG_zSuL", "1FPJTwdIfrHkMqHSNhnk2bUnsf8NwJvb1", "1ML9KtFFNlxZmuH6q02Ywn3E3xvcBfrxz", "1nWLfEe2Z2w3HHE596KJHf3oCaZ0nSuXe", "1BG4ZtRiYKA4LcLRYLDX7zf4aN96Wa5YA", "1gwPMrHVFTU3mhdoE3vf8B39DPeELnFZG", "1hmCNuOIacDWrCYKB3uaf8UH482gGppaa", "1z6jvAyILnGYGu9Kkxv_ywywSgX-lf89G", "1ZpgrimNx-zi6Fq7iNoN9NlU0wogHoWxg", "1QSztq4YmmvKa_BGgNWkPY5ftfNJSrvlp", "11FV0Mj0FYc-08qosSKSyQMcSrfshbjHE", "18urvd_b2iDJCLSjM_fnYwtSPzzfhRqKG", "1Yl0UfJ3_HM5FstqoX8zxaGZNIaV_oJ_R", "1iIyoFtwgisn2ZUzO3EhNMYNVRBUUviZu", "1U9ntwzDKDKqZa9sNLLAi1FN-BkFr8XfB", "1Igs-AzDdzEDaPj3QzTV2flazT82-Taqe", "19iIxCmSEOS89au1zcKDBW6TyMA_NCPDF", "1yJZPWJy9goIZfyM_6NWJUmpR6Gz-Uifg", "1FRneKajDJqHZgICKoIUfd3ONU83E3oou", "1UiikIIuhPQpRvzFJ8KnD-x-v33cMJ1uF", "12u7mrMZYXsnpd3DLHIwCq5nnLBvltApF", "1G5_mBoG-3SUt3noHYK874WjszjWAZHBB", "1fKkp5bIVR9n_LzVI6WuETpZkvj3kdX2R", "1C_yoohYp7FWABm7NRoZkqv3AhszAfY2R", "1NYyB2ESl2nobTCHaNHj1w7paeM6AmOeR", "14D9HX-CwOlOk4AniysCmD2ksx78uO6TB", "14Tnb7h1FOrTohVIecweQmjPdMFiPvvP3", "1oZTyZiWofBKbIOa9hLR4PTAux_hHmvnU", "1VrynRC1oF8EGugOhO3h7b3_Glc83duFA", "1idn4Z4YhDO6tRtx4BkdKJeJryb4y3WZr", "1CCfNDT5rmLmgAxGCaYMH8QjbNGRI4qoP", "1xlnVUWWNDssf10R1q9CsXKUFDWUGegRz", "1PgQQi8D80uNtYUkc1ugf2XvnjtXkkFrG", "1bhC1LEIW6Mn1XV3HckiYjOC1jp_y4_x-", "1eCJVeMVBotgpYJTNdx6m2e0aJv3d0D_E", "1z5QFUtjbisjXmLBjCMLXlGErepnQZfF5", "1OIxEPQi0r3tb9T7DP3ZNTmxZDoRmvou7", "1sE0pA1zxtDUoIf7ewd0ann_9cFpB4pcS", "1WBqE1LfwUSNx0LBqDjICF82v4ullEdDR", "1lu6IIveueI5xKMxOYSjWsmbXEUcZstRd", "1RcY7_jLXNi6hlKPkLO1VQisv4Y63fle3", "1EYBh0jDLw6qYDM8DAOj6TShmZCFzRYof", "1hrfOnOFPlgss0apo20yVBGpfCTlxCIU7", "1b_-xEcD7WJvJarcubnkU8ETssOozir4F", "1UTJ5W91dKSMriKmchivQh3KsiJbFZQab", "1AkdZcDJc_GND8pdLfOgDkRGSwnqyT-6j", "1_IQ6aO5tfUcFdEtuo2EMB8eUWBQpXLYl", "1JNiDsP-vjFmOS8mxQOlckFzAc3yCiGIy", "1f7_sVWxIeCH-GVL0Q3o3jU5ZkrNXqD2q", "1ycVuwB6c0UXF_57I5OltWmBc3tC_wstl", "132-b3Nx6HFSLzKoxTMUsDUWfqt6e1Q3U", "1UDLkr7BfFEdHkTIKGObBjbMvyV_qHBhN", "1IQAMdjRQFnWTtG3vUNjE8yjXYFfBE1fn", "1NLVJIRN6VzrmTRv0SvyaYtahjKZ21bmx", "1s_WvafJ-9h1Q2cme_oh_-CfA58WnDEd1", "1qBHuP5Un3J0T8L45HP3bQcl2Kj5kL9xi", "1co6xfYRssjMoVPEC7S43flIM0KZjD6dT", "1SXVodvxCwcGU7tzBib0XQjj9My8pSTa9", "1bH_Jr36NNI5JEt7yuSFZjtoSU_qQwMs4", "1Gwl11oX4HXCKwNbYqRSOQiySyvlpl1c3", "1vYzoxd35TW95PfeP-ZyPKbGrxOY3_qAD", "1ykQcL5oyoVopixHUONFjzdQnnBCbcF7k", "1d6jQS40LSvgymFy-Hq9AbxoZZ4r7JVRq", "1pG4VftPoOfwNnw2NeTEyidq552cGUu1q", "1TM5EbRZMPhyJbTtxRz3FGhTLOxT0tiN_", "18t4OL9wm_goEZPvPK-MjlAPCXvFE-Jxn", "1u9BMYFl5hH1sNY-YJH7mDCgzeUUSN5gg", "1wBfWsFeyYQm0AC68NJ8ccKWgWKovWtMI"];
+var NLMODE = false;
+function lyDoneList(){ try { return JSON.parse(localStorage.getItem('lydone') || '[]'); } catch (e) { return []; } }
+function noLyr(k){ return NOLYR.indexOf(k.orig) >= 0 && lyDoneList().indexOf(k.orig) < 0; }
+function nextIdx(i){ if (NLMODE) { for (var j = i + 1; j < LIST.length; j++) if (noLyr(LIST[j])) return j; for (j = 0; j < i; j++) if (noLyr(LIST[j])) return j; return -1; } return i + 1 < LIST.length ? i + 1 : -1; }
+function songNoLyr(){ NLMODE = true; if ($('sQ')) $('sQ').value = ''; songShow(noLyr, '📝 가사 없는 곡'); }
 /* 목록에서 뺀 노래 (사용자 요청: 어머니·love song·녹두꽃 — 김광석) */
 var HIDE = ['1uxAhtqh8QgjOnUglfizAU9GxxUoeAbiW', '1gjfGN70pOCXKsCfdaPbBW4aARgPteb13', '1feVFiT7ytMaRP8AdYn9J-ZAOdhlsfHmg',
   /* 원곡 파일이 정리로 지워진 예전 반주 10곡 — 새로 만든 것으로 바뀜 */
@@ -109,6 +116,7 @@ function home(){
       h += '<div class="panel" style="margin-bottom:16px"><b style="font-size:20px">🔍 노래 찾기</b><div class="note">가수 이름이나 노래 제목을 넣고 <b>찾기</b>를 누르세요. 예: 김광석 / 소녀 / 이문세 소녀</div>' +
         '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><input type="text" id="sQ" placeholder="가수 이름 또는 노래 제목" autocomplete="off" style="flex:1;min-width:200px" oninput="songFilter()" onkeydown="if(event.key==\'Enter\')songFilter()">' +
         '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button></div>' +
+        '<div class="bar" style="justify-content:flex-start;margin-top:10px"><button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button></div>' +
         '<div class="note" style="margin-top:12px">가수별로 보기</div><div class="arts">' +
         Object.keys(arts).sort(function(a, b){ return a.localeCompare(b, 'ko'); }).map(function(a){ return '<button class="btn ghost art" onclick="songArtist(this.dataset.a)" data-a="' + esc(a) + '">' + esc(a) + ' <small>' + arts[a] + '</small></button>'; }).join('') +
         '</div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div></div>';
@@ -118,6 +126,7 @@ function home(){
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
     $('view').innerHTML = h; fillMicsIfAllowed();
+    if (NLMODE && $('songGrid')) songNoLyr();
   }).catch(function(e){
     if (String(e.message) == 'key') { try { localStorage.removeItem('kk'); } catch (x) {} KEY = ''; return keyView('열쇠가 맞지 않아요. 다시 넣어 주세요.'); }
     $('view').innerHTML = '<div class="panel note">노래 목록을 불러오지 못했어요 (' + esc(e.message) + '). 인터넷 연결을 확인하고 <button class="btn ghost" onclick="home()">다시 시도</button></div>';
@@ -131,12 +140,12 @@ function songShow(test, label){
   if (n) g.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function songFilter(){
-  var q = ($('sQ').value || '').trim(); if (!q) return songAll();
+  var q = ($('sQ').value || '').trim(); if (!q) return NLMODE ? songNoLyr() : songAll(); NLMODE = false;
   var toks = q.split(/\s+/).map(sNorm).filter(Boolean), whole = sNorm(q);
   songShow(function(k){ var t = sNorm(k.artist) + '|' + sNorm(k.title); return t.indexOf(whole) >= 0 || (sNorm(k.artist) + sNorm(k.title)).indexOf(whole) >= 0 || toks.every(function(w){ return t.indexOf(w) >= 0; }); }, '“' + q + '” 찾은 노래');
 }
-function songArtist(a){ $('sQ').value = a; songShow(function(k){ return k.artist == a; }, a + ' 노래'); }
-function songAll(){ if ($('sQ')) $('sQ').value = ''; var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
+function songArtist(a){ NLMODE = false; $('sQ').value = a; songShow(function(k){ return k.artist == a; }, a + ' 노래'); }
+function songAll(){ NLMODE = false; if ($('sQ')) $('sQ').value = ''; var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
 function keyView(err){
   $('view').innerHTML = '<div class="panel"><b style="font-size:20px">🔑 열쇠가 필요해요</b><div class="note">Claude가 알려 준 노래방 열쇠를 넣어 주세요. 한 번 넣으면 이 기기에서는 다시 묻지 않아요.</div>' +
     (err ? '<div class="note" style="color:var(--bad)">' + esc(err) + '</div>' : '') +
@@ -301,7 +310,8 @@ function lyStore(times){
   try { localStorage.setItem('lyc_' + K.k.orig, JSON.stringify({lyr:body.text, times:body.times, saved:true})); } catch (e) {}
   var msg = $('lyMsg'); if (msg) msg.textContent = '저장 중…';
   fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:KEY, api:'lyrsave', id:K.k.orig, text:body.text, times:body.times})})
-    .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err); var m = $('lyMsg'); if (m) m.innerHTML = '✅ 드라이브에 저장했어요. 다른 기기에서도 나와요.' + (K.i + 1 < LIST.length ? ' <button class="btn gold big" onclick="song(' + (K.i + 1) + ')">다음 노래 ▶ ' + esc(LIST[K.i + 1].title) + '</button>' : ''); })
+    .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err); var m = $('lyMsg'); try { var dl = lyDoneList(); if (dl.indexOf(K.k.orig) < 0) { dl.push(K.k.orig); localStorage.setItem('lydone', JSON.stringify(dl)); } } catch (e) {}
+      var ni = nextIdx(K.i); if (m) m.innerHTML = '✅ 드라이브에 저장했어요. 다른 기기에서도 나와요.' + (ni >= 0 ? ' <button class="btn gold big" onclick="song(' + ni + ')">' + (NLMODE ? '다음 가사 없는 노래 ▶ ' : '다음 노래 ▶ ') + esc(LIST[ni].title) + '</button>' : ''); })
     .catch(function(){ var m = $('lyMsg'); if (m) m.textContent = '✅ 이 기기에 저장했어요. (드라이브 저장은 아직 준비 중이라, 다른 기기에서는 다시 넣어야 해요)'; });
 }
 function tapStart(){
@@ -385,7 +395,7 @@ function ccMr(id){ return ccGet('mr_' + id).then(function(b){ if (b && b.size) r
 function song(i){
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
-  $('view').innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="homebtn" onclick="home()">🏠 처음으로</button>' + (i + 1 < LIST.length ? '<button class="homebtn" onclick="song(' + (i + 1) + ')">다음 노래 ▶ <small style="opacity:.7">' + esc(LIST[i + 1].title) + '</small></button>' : '') + '</div>' +
+  $('view').innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="homebtn" onclick="home()">🏠 처음으로</button>' + (nextIdx(i) >= 0 ? '<button class="homebtn" onclick="song(' + nextIdx(i) + ')">' + (NLMODE ? '다음 가사 없는 노래 ▶' : '다음 노래 ▶') + ' <small style="opacity:.7">' + esc(LIST[nextIdx(i)].title) + '</small></button>' : '') + '</div>' +
     '<h2>🎤 ' + esc(k.title) + ' <small>' + esc(k.artist) + '</small></h2>' +
     '<div class="bar" style="justify-content:flex-start"><button class="btn big modeb" id="modeMr" onclick="kMode(\'mr\')">🎤 반주만 듣기</button><button class="btn big modeb" id="modeOrig" onclick="kMode(\'orig\')">🎵 원곡(가수 목소리)으로 듣기</button></div>' +
     '<div class="note">위 버튼으로 <b>반주만</b> 또는 <b>원곡</b>을 고를 수 있어요(부르는 중에도 바꿀 수 있어요). <b style="color:var(--gold)">금색 막대</b>가 원래 멜로디, <b style="color:var(--bad)">분홍 점</b>이 내 목소리예요. 맞으면 <b style="color:var(--ok)">초록</b>으로 바뀌어요.</div>' +
