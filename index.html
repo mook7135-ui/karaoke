@@ -73,7 +73,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월7일 새벽2</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월8일 글자맞춤</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -194,6 +194,22 @@ function lySet(text, times, saved){
   if (!K.ly.times) K.ly.auto = true;
   lyCompute();
   lyPanel(); lyDraw(-1);
+  lyLoadCT();
+}
+// 글자마다 부르는 시간(목소리에서 찾은 것) — ct_<곡ID>.json
+function lyLoadCT(){
+  if (!K || !K.k || !K.ly) return; var o = K.k.orig, ly = K.ly; ly.ct = null;
+  if (!ly.times || ly.auto) return;
+  if (!window.CTALL) window.CTALL = fetch('ct_all.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; });
+  window.CTALL.then(function(A){ return A[o] || null; }).then(function(d){
+    if (!d || !K || !K.k || K.k.orig !== o || K.ly !== ly || d.n !== ly.lines.length) return;
+    ly.ct = d.ct.map(function(row, i){
+      if (!row) return null;
+      var cnt = Array.from(ly.lines[i]).filter(function(c){ return c.trim(); }).length;
+      if (row.length !== cnt || Math.abs(d.t0[i] - ly.times[i]) > 0.4) return null;
+      return row;
+    });
+  }).catch(function(){});
 }
 function autoTimes(n, M){
   var hop = M.hop, ph = [], st = -1, last = -1, i;
@@ -293,7 +309,8 @@ function lyDraw(t){
     cur.innerHTML = Array.from(L[i]).map(function(ch){ return '<span class="lc">' + esc(ch) + '</span>'; }).join('');
   }
   var cs = cur.children, cnt = 0; for (var q = 0; q < cs.length; q++) if (cs[q].textContent.trim()) cnt++;
-  var n = Math.round(f / 100 * cnt);
+  var ctr = K.ly.ct && K.ly.ct[i];
+  var n = ctr ? ctr.filter(function(x){ return T[i] + x <= t + 0.05; }).length : Math.round(f / 100 * cnt);
   if (cur.dataset.n != String(n)) {
     cur.dataset.n = String(n); var seen = 0;
     for (var q = 0; q < cs.length; q++) { var vis = cs[q].textContent.trim(); if (vis) seen++; cs[q].className = (vis ? seen <= n : seen < n && seen > 0 && seen <= n) ? 'lc on' : 'lc'; }
