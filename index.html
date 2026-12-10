@@ -75,7 +75,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월10일 321·930곡</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월10일 가나다순</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -117,7 +117,7 @@ function home(){
   if (!KEY) return keyView();
   $('view').innerHTML = '<div class="msg">노래 목록을 불러오는 중…</div>';
   api({api:'list'}).then(function(j){
-    LIST = (j.list || []).filter(function(k){ return HIDE.indexOf(k.orig) < 0; });
+    LIST = (j.list || []).filter(function(k){ return HIDE.indexOf(k.orig) < 0; }); var KC = new Intl.Collator('ko'); LIST.sort(function(a, b){ var ha = /^[가-힣]/.test((a.title||'').trim()) ? 0 : 1, hb = /^[가-힣]/.test((b.title||'').trim()) ? 0 : 1; return ha - hb || KC.compare((a.title||'').trim(), (b.title||'').trim()) || KC.compare(a.artist||'', b.artist||''); });
     var h = '';
     if (!LIST.length) h += '<div class="panel note">아직 반주(MR)가 준비된 노래가 없어요. Claude에게 “○○ 노래 MR 만들어줘”라고 하세요.</div>';
     else {
