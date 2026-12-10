@@ -75,7 +75,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월10일 시작고침</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월10일 원곡·저장공간</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -143,7 +143,8 @@ function home(){
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
-    $('view').innerHTML = h; fillMicsIfAllowed();
+    h += '<div class="panel"><b style="font-size:19px">💾 이 기기에 저장된 노래</b><div class="note">한 번 연 노래의 반주·원곡을 이 기기에 보관해서 다음부터 바로 열려요. 지워도 노래를 다시 열면 새로 받아요(곡마다 10~20초).</div><div class="msg" id="ccInfo">계산하는 중…</div><div class="bar"><button class="btn ghost" id="ccDel" onclick="ccClear()">🗑 저장된 노래 지우기</button></div></div>';
+    $('view').innerHTML = h; fillMicsIfAllowed(); ccStat();
     if (NLMODE && $('songGrid')) songNoLyr();
   }).catch(function(e){
     if (String(e.message) == 'key') { try { localStorage.removeItem('kk'); } catch (x) {} KEY = ''; return keyView('열쇠가 맞지 않아요. 다시 넣어 주세요.'); }
@@ -436,6 +437,32 @@ var CC = null;
 function ccOpen(){ if (!window.caches) return Promise.resolve(null); return CC || (CC = caches.open('kara-files-v1').catch(function(){ return null; })); }
 function ccGet(key){ return ccOpen().then(function(c){ return c ? c.match('/kc/' + encodeURIComponent(key)).then(function(r){ return r ? r.blob() : null; }) : null; }).catch(function(){ return null; }); }
 function ccPut(key, blob){ ccOpen().then(function(c){ if (c) return c.put('/kc/' + encodeURIComponent(key), new Response(blob)); }).catch(function(){}); }
+function ccStat(){
+  var el = $('ccInfo'); if (!el) return;
+  ccOpen().then(function(c){
+    if (!c) { el.textContent = '이 기기에서는 노래 보관 기능을 쓸 수 없어요.'; return; }
+    return c.keys().then(function(ks){
+      var songs = {}, n = 0;
+      return Promise.all(ks.map(function(rq){ return c.match(rq).then(function(r){ return r ? r.blob() : null; }).then(function(b){
+        var key = decodeURIComponent(rq.url.split('/kc/')[1] || ''); if (/^(mr|og)_/.test(key)) n++;
+        return b ? b.size : 0; }); })).then(function(sz){
+        var tot = sz.reduce(function(a, b){ return a + b; }, 0);
+        if (!$('ccInfo')) return;
+        $('ccInfo').innerHTML = '반주·원곡 파일 <b>' + n + '개</b> · 모두 <b>' + (tot / 1048576 >= 1024 ? (tot / 1073741824).toFixed(2) + 'GB' : Math.round(tot / 1048576) + 'MB') + '</b>';
+      });
+    });
+  }).catch(function(){ if ($('ccInfo')) $('ccInfo').textContent = '저장된 양을 확인하지 못했어요.'; });
+}
+var CCDEL = 0;
+function ccClear(){
+  var b = $('ccDel'); if (!b) return;
+  if (!CCDEL || Date.now() - CCDEL > 5000) { CCDEL = Date.now(); b.textContent = '정말 지울까요? 한 번 더 누르세요'; b.className = 'btn gold'; return; }
+  CCDEL = 0; b.disabled = true; b.textContent = '지우는 중…';
+  (window.caches ? caches.delete('kara-files-v1') : Promise.resolve()).then(function(){
+    CC = null; MRCACHE = {}; ORIGCACHE = {};
+    b.disabled = false; b.className = 'btn ghost'; b.textContent = '🗑 저장된 노래 지우기'; ccStat();
+  }).catch(function(){ b.disabled = false; b.textContent = '지우지 못했어요. 다시 눌러 주세요'; });
+}
 function b64Blob(b64, mime){ var bin = atob(b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x); return new Blob([a], {type:mime}); }
 function ccMel(id){ return ccGet('mel_' + id).then(function(b){ if (b) return b.text().then(JSON.parse); return api({api:'mel', id:id}).then(function(j){ ccPut('mel_' + id, new Blob([JSON.stringify(j.mel)], {type:'application/json'})); return j.mel; }); }); }
 function ccMr(id){ return ccGet('mr_' + id).then(function(b){ if (b && b.size) return b; return api({api:'mr', id:id}).then(function(j){ var bl = b64Blob(j.b64, j.mime || 'audio/mpeg'); ccPut('mr_' + id, bl); return bl; }); }); }
@@ -482,21 +509,24 @@ function kModeBtns(){
   var a = $('modeMr'), b = $('modeOrig'); if (!a) return;
   a.className = 'btn big modeb ' + (K.mode == 'mr' ? 'gold' : 'ghost'); b.className = 'btn big modeb ' + (K.mode == 'orig' ? 'gold' : 'ghost');
 }
+/* 브라우저가 못 트는 원곡(WMA·APE) 대신 쓸 드라이브의 MP3 사본 (원래 번호 → 사본 번호) */
+var ORIGALT = {'1ARoXpQEPUIciW0J28bNbA8bxuXd5qS2u':'1I20SfcjzaCD36Quys0d9gA_hBtBOF_nT', /* 성시경 거리에서 wma → mp3 */ '1amFUbixygaRYvE7biv8QO3ryuV6FDPAo':'1uQhc7a_Fv4gUaTfj0nemed45wvQArQsW' /* 박강성 문밖에 있는 그대 ape → mp3 */};
 function kLoadOrig(k){
+  var sid = ORIGALT[k.orig] || k.orig;
   if (ORIGCACHE[k.orig]) { K.origUrl = ORIGCACHE[k.orig]; return Promise.resolve(); }
   if (K.origLoading) return K.origLoading;
   $('kMsg').textContent = '원곡을 받는 중… (이 노래 처음 한 번만 10~20초 걸려요)';
   var parts = [], mime = 'audio/mpeg';
   function one(n){
-    return api({api:'src', id:k.orig, part:n}).then(function(j){
+    return api({api:'src', id:sid, part:n}).then(function(j){
       var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
       parts.push(a); if (/\.m4a$/i.test(j.name || '')) mime = 'audio/mp4';
       return n + 1 < j.parts ? one(n + 1) : null;
     });
   }
-  K.origLoading = ccGet('og_' + k.orig).then(function(b){
+  K.origLoading = ccGet('og_' + sid).then(function(b){
     if (b && b.size) return b;
-    return one(0).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); return bl; });
+    return one(0).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + sid, bl); return bl; });
   }).then(function(bl){
     ORIGCACHE[k.orig] = URL.createObjectURL(bl);
     if (K && K.k === k) { K.origUrl = ORIGCACHE[k.orig]; K.origLoading = null; kReady(); kSwap(); }
