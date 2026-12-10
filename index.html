@@ -28,7 +28,7 @@ header .sp{flex:1}
 .btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line)}
 .btn.big{font-size:22px;padding:18px 30px}
 .btn.wine{background:var(--wine);color:#fff}
-.bno{font-size:13px;color:var(--gold);font-weight:800;letter-spacing:.5px;vertical-align:middle}
+.bno{color:var(--gold);font-weight:800;letter-spacing:.3px;margin-right:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 @media (min-width:800px){#songGrid{width:calc(100vw - 40px);margin-left:calc(50% - 50vw + 20px);grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (min-width:1100px){#songGrid{grid-template-columns:repeat(10,minmax(0,1fr))}#songGrid .card .nm{font-size:16px}}
@@ -76,7 +76,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 번호검색</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 번호검색2</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -163,7 +163,7 @@ function home(){
           '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
           '<button class="btn wine big" id="nlBtn" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
         '</div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div></div>';
-      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="song(' + i + ')"><div class="em">🎵 <small class="bno">' + bookNoS(k) + '</small></div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
+      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="song(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct"><b class="bno">' + bookNoS(k) + '</b> ' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
