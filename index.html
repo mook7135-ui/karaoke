@@ -66,8 +66,8 @@ select.sel{font-size:18px;padding:12px 14px;border-radius:12px;background:var(--
 input[type=text]{width:100%;font-size:20px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#120a0d;color:var(--txt)}
 .hide{display:none}
 .lybox{background:#120a0d;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px;text-align:center;min-height:104px}
-.lycur{font-size:34px;font-weight:900;line-height:1.35;color:rgba(255,255,255,.55);-webkit-background-clip:text;background-clip:text}
-.lynext{font-size:23px;color:var(--mut);margin-top:6px;line-height:1.4;min-height:32px}
+.lycur{font-size:26px;font-weight:900;line-height:1.35;color:rgba(255,255,255,.55);-webkit-background-clip:text;background-clip:text}
+.lynext{font-size:19px;color:var(--mut);margin-top:6px;line-height:1.45;min-height:28px}.lynext .ln2{display:block;opacity:.6;font-size:17px}
 .lyhint{font-size:16px;color:var(--gold)}
 textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#120a0d;color:var(--txt);font-family:inherit;line-height:1.6}
 .tapbtn{font-size:26px;padding:22px 34px}
@@ -75,7 +75,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월10일 원곡·저장공간</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월10일 가사작게</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -288,21 +288,22 @@ function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macin
 function lyOff(){ try { var v = localStorage.getItem('lyoff'); if (v !== null) return +v; } catch (e) {} return isIOS() ? 0.5 : 0; }
 function lyOffSet(d){ var v = Math.round((lyOff() + d) * 10) / 10; v = Math.max(-2, Math.min(2, v)); try { localStorage.setItem('lyoff', v); } catch (e) {} lyOffShow(); }
 function lyOffShow(){ var e = $('lyOffV'); if (!e) return; var v = lyOff(); e.textContent = v == 0 ? '기본' : (v > 0 ? v.toFixed(1) + '초 빠르게' : (-v).toFixed(1) + '초 늦게'); }
+function nxSet(nx, a, b){ nx.innerHTML = esc(a || '') + (b ? '<span class="ln2">' + esc(b) + '</span>' : ''); }
 function lyDraw(t){
   var cur = $('lyCur'), nx = $('lyNext'); if (!cur || !K || !K.ly) return;
   if (t >= 0) t += lyOff();
   var L = K.ly.lines, T = K.ly.times;
   if (!L.length) { cur.dataset.li = ''; cur.textContent = '🎵 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.innerHTML = '<span class="lyhint">아래 “가사 넣기”에 붙여 넣으면 노래방처럼 나와요</span>'; return; }
-  if (!T || t < 0) { cur.dataset.li = ''; cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nx.textContent = L[1] || ''; return; }
+  if (!T || t < 0) { cur.dataset.li = ''; cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nxSet(nx, L[1], L[2]); return; }
   var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.4) i = x;
   if (i < 0) {
     cur.dataset.li = ''; var left = T[0] - t; cur.style.background = 'none'; cur.style.color = 'var(--gold)';
     if (left <= 3) cur.innerHTML = '<span style="font-size:1.6em;font-weight:900">' + Math.max(1, Math.ceil(left)) + '</span>'; else cur.textContent = '♪ 전주 중…';
-    nx.textContent = L[0]; return;
+    nxSet(nx, L[0], L[1]); return;
   }
   var f, on = K.ly.on && K.ly.on[i];
   if (on && on.length) {
-    if (t < on[0]) f = 0; else { var k = 0; while (k + 1 < on.length && on[k + 1] <= t) k++; var nx = k + 1 < on.length ? on[k + 1] : on[k] + 0.6; f = Math.min(1, (k + Math.min(1, (t - on[k]) / Math.max(0.15, nx - on[k]))) / on.length); }
+    if (t < on[0]) f = 0; else { var k = 0; while (k + 1 < on.length && on[k + 1] <= t) k++; var nxo = k + 1 < on.length ? on[k + 1] : on[k] + 0.6; f = Math.min(1, (k + Math.min(1, (t - on[k]) / Math.max(0.15, nxo - on[k]))) / on.length); }
     f *= 100;
   } else { var end = (i + 1 < T.length ? T[i + 1] : T[i] + 6), span = Math.max(0.8, (end - T[i]) * 0.85); f = Math.max(0, Math.min(1, (t - T[i]) / span)) * 100; }
   // 글자마다 따로 색칠 (아이패드 사파리는 글자 배경 그라데이션이 제때 다시 그려지지 않음)
@@ -318,7 +319,7 @@ function lyDraw(t){
     cur.dataset.n = String(n); var seen = 0;
     for (var q = 0; q < cs.length; q++) { var vis = cs[q].textContent.trim(); if (vis) seen++; cs[q].className = (vis ? seen <= n : seen < n && seen > 0 && seen <= n) ? 'lc on' : 'lc'; }
   }
-  nx.textContent = L[i + 1] || '';
+  nxSet(nx, L[i + 1], L[i + 2]);
 }
 function lyPanel(){
   var P = $('lyPanel'); if (!P || !K) return;
