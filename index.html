@@ -122,11 +122,19 @@ body.spin .notes span,body.spin2 .notes span{position:absolute;left:50%;top:-40p
 .tt3{display:none;width:100%;cursor:pointer}
 .tt3 canvas{width:100%;display:block}
 body.has3d .tt3{display:block} body.has3d .ttSide .tt{display:none}
+
+.homeTop{display:flex;gap:24px;align-items:center}
+.homeTop>.panel{flex:1;min-width:0}
+#ttSlot{display:none}
+body:not(.home) .ttSide{display:none !important}
+#ttSlot .ttSide{position:static;display:block;width:100%;transform:none}
+@media (min-width:1100px){ #ttSlot{display:block;flex:0 0 300px} }
+@media (min-width:1500px){ body.home .wrap{max-width:1560px} #ttSlot{flex:0 0 420px} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 3D 턴테이블</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 턴테이블 크게</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -178,7 +186,7 @@ function home(){
       var mused = {}; LIST.forEach(function(k){ var m = META[k.orig]; if (m && m[2]) MOODS.forEach(function(g, gi){ if (m[2] >> gi & 1) mused[gi] = (mused[gi] || 0) + 1; }); });
       var gused = {}; LIST.forEach(function(k){ var m = META[k.orig]; if (m) GEN.forEach(function(g, gi){ if (m[1] >> gi & 1) gused[gi] = 1; }); });
       var fld = 'style="flex:1;min-width:170px"';
-      h += '<div class="panel" style="margin-bottom:16px"><b style="font-size:20px">🔍 노래 찾기</b><div class="note">칸을 하나만 채워도, 여러 개 같이 채워도 돼요. 쓰는 동안 바로 걸러져요.</div>' +
+      h += '<div class="homeTop"><div class="panel" style="margin-bottom:16px"><b style="font-size:20px">🔍 노래 찾기</b><div class="note">칸을 하나만 채워도, 여러 개 같이 채워도 돼요. 쓰는 동안 바로 걸러져요.</div>' +
         '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
           '<input type="text" id="fA" placeholder="👤 가수 이름" autocomplete="off" ' + fld + ' oninput="songFilter()">' +
           '<input type="text" id="fT" placeholder="🎵 노래 제목" autocomplete="off" ' + fld + ' oninput="songFilter()">' +
@@ -189,13 +197,13 @@ function home(){
         '</div><div class="bar" style="justify-content:flex-start;margin-top:10px">' +
           '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
           '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
-        '</div><div class="msg" id="pickMsg" style="text-align:left"></div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div>';
+        '</div><div class="msg" id="pickMsg" style="text-align:left"></div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div><div id="ttSlot"></div></div>';
       h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
-    $('view').innerHTML = h; fillMicsIfAllowed(); pickShow(); pfShow(); setTimeout(pfStart, 3000);
+    $('view').innerHTML = h; fillMicsIfAllowed(); pickShow(); pfShow(); document.body.classList.add('home'); var tb = $('ttBox'), sl = $('ttSlot'); if (tb && sl) { sl.appendChild(tb); window.dispatchEvent(new Event('resize')); } setTimeout(pfStart, 3000);
     if (NLMODE && $('songGrid')) songNoLyr();
   }).catch(function(e){
     if (String(e.message) == 'key') { try { localStorage.removeItem('kk'); } catch (x) {} KEY = ''; return keyView('열쇠가 맞지 않아요. 다시 넣어 주세요.'); }
@@ -614,6 +622,7 @@ function pfNext(){
   });
 }
 function song(i){
+  document.body.classList.remove('home'); var tb0 = $('ttBox'); if (tb0) document.body.appendChild(tb0);
   if (LP.on) lpStop(); PICK.on = false; PICK.set = [];
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
