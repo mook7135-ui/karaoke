@@ -87,12 +87,10 @@ body.lpOn{padding-bottom:130px}
 #fsBtn{position:fixed;left:12px;bottom:12px;z-index:60;width:44px;height:44px;border-radius:12px;border:1px solid var(--gold);background:rgba(26,13,18,.85);color:var(--gold2);font-size:22px;cursor:pointer}
 
 /* 양옆 3D 턴테이블 (넓은 화면) */
-.ttSide{position:fixed;top:50%;transform:translateY(-50%);width:calc((100vw - 1520px) / 2);display:none;z-index:1;pointer-events:none;text-align:center}
-.ttSide.l{left:0}.ttSide.r{right:0}
-@media (min-width:1900px){
-  .ttSide{display:block}
-  #songGrid{width:1480px !important;margin-left:calc(50% - 740px) !important}
-}
+.ttSide{position:absolute;top:14px;right:18px;width:min(260px,calc((100vw - 1140px) / 2));display:none;z-index:5;text-align:center}
+.ttSide .tt{cursor:pointer}.ttSide .tt:active{transform:scale(.97)}
+body.spin2 .tt .rec{animation-play-state:running}body.spin2 .tt .arm{transform:rotate(4deg)}
+@media (min-width:1500px){ .ttSide{display:block} }
 .tt{position:relative;width:min(300px,86%);aspect-ratio:1/0.82;margin:0 auto;perspective:900px}
 .tt .deck{position:absolute;inset:0;transform:rotateX(52deg) rotateZ(-8deg);transform-style:preserve-3d;border-radius:18px;
   background:linear-gradient(135deg,#5a2a1c,#3a170f 60%,#2a0f0a);box-shadow:0 30px 40px rgba(0,0,0,.6),inset 0 0 0 3px #b98d3e,inset 0 0 0 7px rgba(0,0,0,.35)}
@@ -113,20 +111,24 @@ body.lpOn{padding-bottom:130px}
 body.spin .tt .rec{animation-play-state:running}
 body.spin .tt .arm{transform:rotate(4deg)}
 body.spin .tt .led{background:#7dff9a;box-shadow:0 0 10px #7dff9a}
-.ttName{margin-top:26px;color:var(--gold2);font-size:17px;font-weight:800;min-height:48px;padding:0 10px;opacity:.9}
+.ttName{margin-top:14px;color:var(--gold2);font-size:17px;font-weight:800;min-height:48px;padding:0 10px;opacity:.9}
 .ttName small{display:block;color:var(--mut);font-size:14px;font-weight:600}
-.notes{position:relative;height:0}
-body.spin .notes span{position:absolute;left:50%;top:-40px;font-size:22px;color:var(--gold2);animation:nfly 3s linear infinite;opacity:0}
+.notes{position:relative;height:0}.notes span{opacity:0;position:absolute}
+body.spin .notes span,body.spin2 .notes span{position:absolute;left:50%;top:-40px;font-size:22px;color:var(--gold2);animation:nfly 3s linear infinite;opacity:0}
 .notes span:nth-child(2){animation-delay:1s !important;color:#e98d9f !important}.notes span:nth-child(3){animation-delay:2s !important}
 @keyframes ttspin{to{transform:rotate(360deg)}}
 @keyframes nfly{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,40px),-140px) scale(1.2)}}
+
+.tt3{display:none;width:100%;cursor:pointer}
+.tt3 canvas{width:100%;display:block}
+body.has3d .tt3{display:block} body.has3d .ttSide .tt{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 음악감상·턴테이블</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 3D 턴테이블</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
-  <div class="ttSide l"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt"><div class="deck"><div class="plat"><div class="rec"><div class="lab">음악다방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamel"></div></div><div class="ttSide r"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
+  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
@@ -496,10 +498,16 @@ setInterval(function(){
   var lp = LP.el && LP.on && !LP.el.paused, kr = K && K.run;
   document.body.classList.toggle('spin', !!(lp || kr));
   var k = lp ? LP.list[LP.pos] : (kr ? K.k : null), t = k ? esc(k.title) + '<small>' + esc(k.artist) + '</small>' : '';
-  var a = $('ttNamel'), b = $('ttNamer');
-  if (a && a.dataset.t !== t) { a.dataset.t = t; a.innerHTML = t ? '🎧 지금 나오는 노래<br>' + t : ''; }
-  if (b && b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = t ? (lp ? (LP.pos + 1) + ' / ' + LP.list.length + '곡' + (LP.list[LP.pos + 1] ? '<small>다음: ' + esc(LP.list[LP.pos + 1].title) + '</small>' : '') : '🎤 노래 부르는 중') : ''; }
+  var b = $('ttNamer');
+  if (!t && LP.on && LP.el && LP.el.paused) t = '⏸ 멈춤 · 누르면 다시 나와요'; if (!t) t = '<small>턴테이블을 누르면 음악이 나와요</small>';
+  if (b && b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = /^</.test(t) || /^⏸/.test(t) ? t : (lp ? '🎧 ' : '🎤 ') + t; }
 }, 500);
+
+function ttTap(){   // 턴테이블을 누르면: 듣는 중이면 멈춤/다시, 아니면 지금 목록을 틀기
+  if (LP.on && LP.el) return lpToggle();
+  if ($('songGrid')) return lpPlayShown();
+  document.body.classList.toggle('spin2');
+}
 /* ---------- 🎧 음악 감상 (음악다방 모드) ---------- */
 var LP = {list:[], pos:0, el:null, url:null, on:false, shuffle:false, next:null};
 var PICK = {on:false, set:[]};
@@ -826,6 +834,74 @@ function kSaveRec(R){
   fr.readAsDataURL(blob);
 }
 home();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- 진짜 3D 턴테이블 (three.js) ---------- */
+(function(){
+  var box = document.getElementById('ttBox'), cv = document.getElementById('tt3c');
+  if (!box || !cv || !window.THREE) return;
+  var T = THREE, R;
+  try { R = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch (e) { return; }
+  document.body.classList.add('has3d');
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var S = new T.Scene(), C = new T.PerspectiveCamera(32, 1.15, 0.1, 100);
+  C.position.set(0.6, 6.4, 7.4); C.lookAt(0, 0.2, 0);
+  S.add(new T.AmbientLight(0xffffff, 0.55));
+  var d = new T.DirectionalLight(0xffe2b8, 1.1); d.position.set(4, 8, 5); S.add(d);
+  var d2 = new T.DirectionalLight(0x9fb6ff, 0.35); d2.position.set(-5, 3, -3); S.add(d2);
+  var glow = new T.PointLight(0xffc870, 0.0, 9); glow.position.set(-0.4, 2.2, 0.4); S.add(glow);
+  var G = new T.Group(); S.add(G);
+  function mat(c, r, m){ return new T.MeshStandardMaterial({color:c, roughness:r, metalness:m}); }
+  // 받침(나무 상자 + 금색 테두리)
+  var gold = mat(0xd9b56d, 0.3, 0.85);
+  var trim = new T.Mesh(new T.BoxGeometry(5.5, 0.5, 4.4), gold); trim.position.y = -0.05; G.add(trim);
+  var base = new T.Mesh(new T.BoxGeometry(5.3, 0.62, 4.2), mat(0x5a2618, 0.55, 0.08)); G.add(base);
+  var top = new T.Mesh(new T.BoxGeometry(5.1, 0.04, 4.0), mat(0x3a1710, 0.4, 0.1)); top.position.y = 0.32; G.add(top);
+  // 플래터
+  var plat = new T.Mesh(new T.CylinderGeometry(1.78, 1.78, 0.14, 72), mat(0xb8b8b8, 0.25, 0.9)); plat.position.set(-0.55, 0.4, 0.05); G.add(plat);
+  // LP판 그림(홈·빛·라벨)
+  var tc = document.createElement('canvas'); tc.width = tc.height = 512; var x = tc.getContext('2d');
+  x.fillStyle = '#121212'; x.beginPath(); x.arc(256, 256, 256, 0, 7); x.fill();
+  for (var r = 250; r > 96; r -= 3) { x.strokeStyle = r % 6 ? '#1d1d1d' : '#0b0b0b'; x.lineWidth = 1.4; x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }
+  var g1 = x.createLinearGradient(0, 0, 512, 512); g1.addColorStop(0.35, 'rgba(255,255,255,0)'); g1.addColorStop(0.5, 'rgba(255,255,255,.16)'); g1.addColorStop(0.65, 'rgba(255,255,255,0)');
+  x.fillStyle = g1; x.beginPath(); x.arc(256, 256, 250, 0, 7); x.fill();
+  var g2 = x.createRadialGradient(256, 256, 10, 256, 256, 92); g2.addColorStop(0, '#f6dc96'); g2.addColorStop(1, '#c99a42');
+  x.fillStyle = g2; x.beginPath(); x.arc(256, 256, 92, 0, 7); x.fill();
+  x.fillStyle = '#5a1f2e'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('음악다방', 256, 236); x.font = 'bold 20px sans-serif'; x.fillText('MUSIC CAFÉ', 256, 300);
+  x.fillStyle = '#2a1219'; x.beginPath(); x.arc(256, 256, 8, 0, 7); x.fill();
+  var tex = new T.CanvasTexture(tc); tex.anisotropy = 4;
+  var blk = mat(0x111111, 0.45, 0.2);
+  var rec = new T.Mesh(new T.CylinderGeometry(1.66, 1.66, 0.05, 96), [blk, new T.MeshStandardMaterial({map:tex, roughness:0.35, metalness:0.25}), blk]);
+  rec.position.set(-0.55, 0.5, 0.05); G.add(rec);
+  var spin = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.22, 16), mat(0xeeeeee, 0.2, 1)); spin.position.set(-0.55, 0.58, 0.05); G.add(spin);
+  // 톤암 (축을 중심으로 돌아감)
+  var pivot = new T.Group(); pivot.position.set(1.85, 0.36, -1.35); G.add(pivot);
+  var post = new T.Mesh(new T.CylinderGeometry(0.22, 0.26, 0.45, 32), gold); post.position.y = 0.2; pivot.add(post);
+  var cw = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.3, 24), mat(0x888888, 0.3, 0.9)); cw.rotation.x = Math.PI / 2; cw.position.set(0, 0.48, -0.42); pivot.add(cw);
+  var arm = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 2.7, 16), mat(0xe8e8e8, 0.2, 1)); arm.rotation.x = Math.PI / 2; arm.position.set(0, 0.48, 1.2); pivot.add(arm);
+  var head = new T.Mesh(new T.BoxGeometry(0.28, 0.1, 0.42), gold); head.position.set(-0.08, 0.44, 2.55); head.rotation.y = 0.35; pivot.add(head);
+  var REST = 0.3, PLAY = -0.42; pivot.rotation.y = REST;
+  // 손잡이·불빛
+  var knob = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.18, 32), gold); knob.position.set(2.0, 0.42, 1.45); G.add(knob);
+  var ledM = new T.MeshStandardMaterial({color:0x3a1a20, emissive:0x000000}); var led = new T.Mesh(new T.SphereGeometry(0.09, 16, 12), ledM); led.position.set(-2.2, 0.4, 1.65); G.add(led);
+  function size(){ var w = cv.clientWidth || 240; R.setSize(w, Math.round(w / 1.15), false); }
+  size(); window.addEventListener('resize', size);
+  var t0 = performance.now(), sp = 0;
+  function loop(now){
+    requestAnimationFrame(loop);
+    if (document.hidden || box.offsetParent === null) return;
+    var on = document.body.classList.contains('spin') || document.body.classList.contains('spin2');
+    sp += ((on ? 1 : 0) - sp) * 0.04;                      // 천천히 돌기 시작·멈춤
+    rec.rotation.y -= 0.06 * sp;
+    var tgt = on ? PLAY : REST; pivot.rotation.y += (tgt - pivot.rotation.y) * 0.05;
+    ledM.emissive.setHex(on ? 0x22ff66 : 0x000000); glow.intensity = 0.9 * sp;
+    var t = (now - t0) / 1000; G.rotation.y = Math.sin(t * 0.4) * 0.22; G.position.y = Math.sin(t * 0.9) * 0.05;
+    R.render(S, C);
+  }
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
