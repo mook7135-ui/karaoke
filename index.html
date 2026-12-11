@@ -75,7 +75,7 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 미리받기</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 원곡재시도</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
 </div>
 <script>
@@ -512,7 +512,7 @@ function song(i){
   kReady(); kDraw(); fillMicsIfAllowed();
 }
 function kModeSaved(){ try { return localStorage.getItem('kmode') == 'orig' ? 'orig' : 'mr'; } catch (e) { return 'mr'; } }
-function kUrl(){ return K ? (K.mode == 'orig' ? K.origUrl : K.mrUrl) : null; }
+function kUrl(){ return K ? (K.mode == 'orig' ? (K.origUrl || K.mrUrl) : K.mrUrl) : null; }
 function kModeBtns(){
   var a = $('modeMr'), b = $('modeOrig'); if (!a) return;
   a.className = 'btn big modeb ' + (K.mode == 'mr' ? 'gold' : 'ghost'); b.className = 'btn big modeb ' + (K.mode == 'orig' ? 'gold' : 'ghost');
@@ -520,13 +520,15 @@ function kModeBtns(){
 function kLoadOrig(k){
   if (ORIGCACHE[k.orig]) { K.origUrl = ORIGCACHE[k.orig]; return Promise.resolve(); }
   if (K.origLoading) return K.origLoading;
-  $('kMsg').textContent = '원곡을 받는 중… (이 노래 처음 한 번만 10~20초 걸려요)';
+  $('kMsg').innerHTML = '원곡을 받는 중이에요. <b>지금 시작해도 돼요</b> — 먼저 반주가 나오다가 원곡이 다 받아지면 그 자리에서 원곡으로 바뀌어요. (이 노래 처음 한 번만)';
   var parts = [], mime = 'audio/mpeg';
   function one(n){
-    return api({api:'src', id:k.orig, part:n}).then(function(j){
+    function tryApi(left){ return api({api:'src', id:k.orig, part:n}).catch(function(e){ if (left <= 0) throw e; return new Promise(function(r){ setTimeout(r, 2000); }).then(function(){ return tryApi(left - 1); }); }); }
+    return tryApi(3).then(function(j){
       var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
-      parts.push(a); if (/\.m4a$/i.test(j.name || '')) mime = 'audio/mp4';
-      return n + 1 < j.parts ? one(n + 1) : null;
+      parts[n] = a; if (/\.m4a$/i.test(j.name || '')) mime = 'audio/mp4';
+      if (n === 0 && j.parts > 1) { var rest = []; for (var q = 1; q < j.parts; q++) rest.push(one(q)); return Promise.all(rest); }
+      return null;
     });
   }
   K.origLoading = ccGet('og_' + k.orig).then(function(b){
@@ -535,13 +537,13 @@ function kLoadOrig(k){
   }).then(function(bl){
     ORIGCACHE[k.orig] = URL.createObjectURL(bl);
     if (K && K.k === k) { K.origUrl = ORIGCACHE[k.orig]; K.origLoading = null; kReady(); kSwap(); }
-  }).catch(function(e){ if (K && K.k === k) { K.origLoading = null; $('kMsg').textContent = '원곡을 불러오지 못했어요 (' + e.message + '). 반주로 불러 주세요.'; } });
+  }).catch(function(e){ if (K && K.k === k) { K.origLoading = null; if (!K.run) { K.mode = 'mr'; kModeBtns(); kReady(); } $('kMsg').innerHTML = '원곡을 받지 못해서 <b>반주로 바꿨어요</b>. 시작을 누르면 반주가 나와요. <small style="opacity:.7">(' + esc(e.message) + ')</small>'; } });
   return K.origLoading;
 }
 function kMode(m){
   if (!K) return; K.mode = m; try { localStorage.setItem('kmode', m); } catch (e) {}
   kModeBtns();
-  if (m == 'orig' && !K.origUrl) { if (!K.run) $('kStart').disabled = true; kLoadOrig(K.k); return; }
+  if (m == 'orig' && !K.origUrl) { kLoadOrig(K.k); if (!K.run) kReady(); return; }
   if (!K.run) kReady(); else kSwap();
 }
 function kSwap(){ // 부르는 중에 반주↔원곡 바꾸기 (같은 시점에서 이어서)
@@ -554,8 +556,8 @@ function kSwap(){ // 부르는 중에 반주↔원곡 바꾸기 (같은 시점�
 function kReady(){
   if (!K || !K.mel || !kUrl()) return;
   $('kStart').disabled = false;
-  $('kMsg').innerHTML = '준비 완료! <b>이어폰</b>을 끼고 <b>시작</b>을 누르세요. 처음 한 번은 <b>마이크 허용</b>을 물어봐요 → <b>허용</b>을 누르세요.';
-  $('kCue').textContent = K.mode == 'orig' ? '시작을 누르면 원곡이 나와요' : '시작을 누르면 반주가 나와요';
+  $('kMsg').innerHTML = (K.mode == 'orig' && !K.origUrl) ? '준비 완료! 원곡은 받는 중이에요 — <b>시작</b>을 누르면 먼저 반주가 나오다가 원곡이 다 받아지면 그 자리에서 원곡으로 바뀌어요.' : '준비 완료! <b>이어폰</b>을 끼고 <b>시작</b>을 누르세요. 처음 한 번은 <b>마이크 허용</b>을 물어봐요 → <b>허용</b>을 누르세요.';
+  $('kCue').textContent = K.mode == 'orig' ? (K.origUrl ? '시작을 누르면 원곡이 나와요' : '시작을 누르면 반주부터 나와요 (원곡 받는 중)') : '시작을 누르면 반주가 나와요';
   kDraw();
 }
 function kResize(){ var c = $('kc'); if (!c) return; var w = c.parentNode.clientWidth, h = Math.round(Math.min(380, Math.max(200, w * 0.36))); c.width = w * 2; c.height = h * 2; c.style.height = h + 'px'; if (K) kDraw(); }
