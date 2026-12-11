@@ -71,12 +71,62 @@ input[type=text]{width:100%;font-size:20px;padding:14px;border-radius:12px;borde
 .lyhint{font-size:16px;color:var(--gold)}
 textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#120a0d;color:var(--txt);font-family:inherit;line-height:1.6}
 .tapbtn{font-size:26px;padding:22px 34px}
+
+.card.pick{outline:3px solid var(--gold2);background:#4a2a1c}
+.card.pick .nm::before{content:'✔ ';color:var(--gold2)}
+#lpBar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(180deg,#3a1a24,#22101a);border-top:2px solid var(--gold);padding:10px 16px 12px 64px;display:none;box-shadow:0 -6px 20px rgba(0,0,0,.45)}
+#lpBar .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+#lpBar .now{flex:1 1 320px;min-width:0}
+#lpBar .now b{display:block;font-size:19px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lpBar .now small{color:var(--mut);font-size:14px}
+#lpBar .lb{border:0;border-radius:12px;padding:10px 14px;font-size:20px;cursor:pointer;background:rgba(255,255,255,.1);color:var(--txt);font-family:inherit}
+#lpBar .lb.on{background:var(--gold);color:#2a1219}
+#lpBar input[type=range]{width:100%;margin-top:6px}
+#lpBar .st{font-size:13px;color:var(--mut)}
+body.lpOn{padding-bottom:130px}
+#fsBtn{position:fixed;left:12px;bottom:12px;z-index:60;width:44px;height:44px;border-radius:12px;border:1px solid var(--gold);background:rgba(26,13,18,.85);color:var(--gold2);font-size:22px;cursor:pointer}
+
+/* 양옆 3D 턴테이블 (넓은 화면) */
+.ttSide{position:fixed;top:50%;transform:translateY(-50%);width:calc((100vw - 1520px) / 2);display:none;z-index:1;pointer-events:none;text-align:center}
+.ttSide.l{left:0}.ttSide.r{right:0}
+@media (min-width:1900px){
+  .ttSide{display:block}
+  #songGrid{width:1480px !important;margin-left:calc(50% - 740px) !important}
+}
+.tt{position:relative;width:min(300px,86%);aspect-ratio:1/0.82;margin:0 auto;perspective:900px}
+.tt .deck{position:absolute;inset:0;transform:rotateX(52deg) rotateZ(-8deg);transform-style:preserve-3d;border-radius:18px;
+  background:linear-gradient(135deg,#5a2a1c,#3a170f 60%,#2a0f0a);box-shadow:0 30px 40px rgba(0,0,0,.6),inset 0 0 0 3px #b98d3e,inset 0 0 0 7px rgba(0,0,0,.35)}
+.r .tt .deck{transform:rotateX(52deg) rotateZ(8deg)}
+.tt .deck::after{content:'';position:absolute;left:0;right:0;bottom:-16px;height:16px;border-radius:0 0 14px 14px;background:linear-gradient(#2a0f0a,#140705);transform:rotateX(-90deg);transform-origin:top}
+.tt .plat{position:absolute;left:7%;top:9%;width:66%;aspect-ratio:1;border-radius:50%;background:#1b1b1b;box-shadow:0 0 0 5px #8f7a55,0 8px 14px rgba(0,0,0,.6)}
+.tt .rec{position:absolute;inset:3%;border-radius:50%;
+  background:repeating-radial-gradient(circle,#111 0 1.6px,#262626 1.6px 3.2px);animation:ttspin 1.8s linear infinite;animation-play-state:paused}
+.tt .rec::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 12%,rgba(255,255,255,.18) 16%,transparent 22% 58%,rgba(255,255,255,.12) 62%,transparent 68%)}
+.tt .lab{position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#2a1219 0 9%,#d9b56d 10% 100%);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#5a1f2e;letter-spacing:-.5px}
+.r .tt .lab{background:radial-gradient(circle,#2a1219 0 9%,#e98d9f 10% 100%)}
+.tt .arm{position:absolute;right:8%;top:8%;width:8%;height:62%;transform-origin:50% 6%;transform:rotate(-28deg);transition:transform 1.2s ease}
+.tt .arm i{position:absolute;left:35%;top:0;width:30%;height:100%;background:linear-gradient(90deg,#d8d8d8,#fff,#9a9a9a);border-radius:4px}
+.tt .arm b{position:absolute;left:0;top:-6%;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f3d68c,#8f6a22)}
+.tt .arm u{position:absolute;left:5%;bottom:-6%;width:90%;height:12%;background:#c9c9c9;border-radius:3px;transform:rotate(18deg)}
+.tt .knob{position:absolute;right:9%;bottom:12%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f3d68c,#8f6a22)}
+.tt .led{position:absolute;left:8%;bottom:6%;width:3.5%;aspect-ratio:1;border-radius:50%;background:#4a1a22}
+body.spin .tt .rec{animation-play-state:running}
+body.spin .tt .arm{transform:rotate(4deg)}
+body.spin .tt .led{background:#7dff9a;box-shadow:0 0 10px #7dff9a}
+.ttName{margin-top:26px;color:var(--gold2);font-size:17px;font-weight:800;min-height:48px;padding:0 10px;opacity:.9}
+.ttName small{display:block;color:var(--mut);font-size:14px;font-weight:600}
+.notes{position:relative;height:0}
+body.spin .notes span{position:absolute;left:50%;top:-40px;font-size:22px;color:var(--gold2);animation:nfly 3s linear infinite;opacity:0}
+.notes span:nth-child(2){animation-delay:1s !important;color:#e98d9f !important}.notes span:nth-child(3){animation-delay:2s !important}
+@keyframes ttspin{to{transform:rotate(360deg)}}
+@keyframes nfly{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,40px),-140px) scale(1.2)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 원곡재시도</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월11일 음악감상·턴테이블</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
+  <div class="ttSide l"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt"><div class="deck"><div class="plat"><div class="rec"><div class="lab">음악다방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamel"></div></div><div class="ttSide r"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
@@ -136,14 +186,14 @@ function home(){
           '<select id="fM" class="sel" ' + fld + ' onchange="songFilter()"><option value="-1">🌦 전체 분위기</option>' + MOODS.map(function(g, gi){ return (mused[gi] || 0) >= 3 ? '<option value="' + gi + '">🌦 ' + esc(MLAB[g] || g) + ' (' + mused[gi] + ')</option>' : ''; }).join('') + '</select>' +
         '</div><div class="bar" style="justify-content:flex-start;margin-top:10px">' +
           '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
-          '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
-        '</div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div>';
-      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="song(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
+          '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
+        '</div><div class="msg" id="pickMsg" style="text-align:left"></div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div>';
+      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
-    $('view').innerHTML = h; fillMicsIfAllowed(); pfShow(); setTimeout(pfStart, 3000);
+    $('view').innerHTML = h; fillMicsIfAllowed(); pickShow(); pfShow(); setTimeout(pfStart, 3000);
     if (NLMODE && $('songGrid')) songNoLyr();
   }).catch(function(e){
     if (String(e.message) == 'key') { try { localStorage.removeItem('kk'); } catch (x) {} KEY = ''; return keyView('열쇠가 맞지 않아요. 다시 넣어 주세요.'); }
@@ -439,6 +489,87 @@ function ccPut(key, blob){ ccOpen().then(function(c){ if (c) return c.put('/kc/'
 function b64Blob(b64, mime){ var bin = atob(b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x); return new Blob([a], {type:mime}); }
 function ccMel(id){ return ccGet('mel_' + id).then(function(b){ if (b) return b.text().then(JSON.parse); return api({api:'mel', id:id}).then(function(j){ ccPut('mel_' + id, new Blob([JSON.stringify(j.mel)], {type:'application/json'})); return j.mel; }); }); }
 function ccMr(id){ return ccGet('mr_' + id).then(function(b){ if (b && b.size) return b; return api({api:'mr', id:id}).then(function(j){ var bl = b64Blob(j.b64, j.mime || 'audio/mpeg'); ccPut('mr_' + id, bl); return bl; }); }); }
+
+
+/* 턴테이블: 음악이 나오면 돌고, 바늘이 내려감 */
+setInterval(function(){
+  var lp = LP.el && LP.on && !LP.el.paused, kr = K && K.run;
+  document.body.classList.toggle('spin', !!(lp || kr));
+  var k = lp ? LP.list[LP.pos] : (kr ? K.k : null), t = k ? esc(k.title) + '<small>' + esc(k.artist) + '</small>' : '';
+  var a = $('ttNamel'), b = $('ttNamer');
+  if (a && a.dataset.t !== t) { a.dataset.t = t; a.innerHTML = t ? '🎧 지금 나오는 노래<br>' + t : ''; }
+  if (b && b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = t ? (lp ? (LP.pos + 1) + ' / ' + LP.list.length + '곡' + (LP.list[LP.pos + 1] ? '<small>다음: ' + esc(LP.list[LP.pos + 1].title) + '</small>' : '') : '🎤 노래 부르는 중') : ''; }
+}, 500);
+/* ---------- 🎧 음악 감상 (음악다방 모드) ---------- */
+var LP = {list:[], pos:0, el:null, url:null, on:false, shuffle:false, next:null};
+var PICK = {on:false, set:[]};
+function fsToggle(){ try { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); else (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+function cardTap(i){ if (!PICK.on) return song(i); var p = PICK.set.indexOf(i); if (p >= 0) PICK.set.splice(p, 1); else PICK.set.push(i); var c = document.querySelector('#songGrid .card[data-i="' + i + '"]'); if (c) c.classList.toggle('pick', p < 0); pickShow(); }
+function pickToggle(){ PICK.on = !PICK.on; if (!PICK.on) { PICK.set = []; Array.prototype.forEach.call(document.querySelectorAll('#songGrid .card.pick'), function(c){ c.classList.remove('pick'); }); } pickShow(); }
+function pickShow(){
+  var b = $('pickBtn'), m = $('pickMsg'); if (!b || !m) return;
+  b.textContent = PICK.on ? '✖ 고르기 끝내기' : '✅ 골라서 듣기'; b.className = 'btn big ' + (PICK.on ? 'wine' : 'ghost');
+  m.innerHTML = PICK.on ? ('듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). 고른 노래 <b>' + PICK.set.length + '곡</b> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button>' : '')) : '';
+}
+function lpPlayShown(){
+  var g = $('songGrid'); if (!g) return; var a = [];
+  Array.prototype.forEach.call(g.children, function(c){ if (c.style.display != 'none') a.push(+c.dataset.i); });
+  if (!a.length) return; lpPlay(a, $('sMsg') ? $('sMsg').textContent.replace(/\s*—.*$/, '') : '');
+}
+function lpPlayPicked(){ if (!PICK.set.length) return; lpPlay(PICK.set.slice(), '고른 노래'); }
+function lpPlay(idx, label){
+  kStopAll(); mtStop();
+  LP.list = idx.map(function(i){ return LIST[i]; }); LP.label = label || ''; LP.pos = 0; LP.on = true; LP.next = null;
+  if (LP.shuffle) lpShuffleList();
+  if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = function(){ lpGo(1); }; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.src) lpGo(1); }; }
+  try { LP.el.play().catch(function(){}); } catch (e) {}   // 누른 순간에 소리 권한 받기 (아이폰·아이패드)
+  document.body.classList.add('lpOn'); $('lpBar').style.display = 'block'; lpLoad();
+}
+function lpShuffleList(){ var cur = LP.list[LP.pos], a = LP.list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } if (cur) { a.splice(a.indexOf(cur), 1); a.unshift(cur); } LP.list = a; LP.pos = 0; }
+function origBlob(k){
+  return ccGet('og_' + k.orig).then(function(b){
+    if (b && b.size) return b;
+    var parts = [], mime = 'audio/mpeg';
+    function one(n, left){
+      return api({api:'src', id:k.orig, part:n}).catch(function(e){ if (left <= 0) throw e; return new Promise(function(r){ setTimeout(r, 2000); }).then(function(){ return one(n, left - 1); }); }).then(function(j){
+        if (j.b64 === undefined) return j;
+        var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
+        parts[n] = a; if (/\.m4a$/i.test(j.name || '')) mime = 'audio/mp4'; else if (/\.flac$/i.test(j.name || '')) mime = 'audio/flac';
+        if (n === 0 && j.parts > 1) { var rest = []; for (var q = 1; q < j.parts; q++) rest.push(one(q, 3)); return Promise.all(rest); }
+      });
+    }
+    return one(0, 3).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); return bl; });
+  });
+}
+function lpGet(k){  // 원곡을 받고, 안 되면 반주로
+  return origBlob(k).then(function(b){ return {b:b, orig:true}; }).catch(function(){ return ccMr(k.mr).then(function(b){ return {b:b, orig:false}; }); });
+}
+function lpLoad(){
+  if (!LP.on) return; var k = LP.list[LP.pos]; if (!k) return lpStop();
+  var my = LP.pos; LP.st = '받는 중… (처음 듣는 노래는 잠깐 걸려요)'; lpShow();
+  var p = (LP.next && LP.next.k === k) ? LP.next.p : lpGet(k); LP.next = null;
+  p.then(function(r){
+    if (!LP.on || LP.pos !== my) return;
+    if (LP.url) URL.revokeObjectURL(LP.url);
+    LP.url = URL.createObjectURL(r.b); LP.orig = r.orig; LP.el.src = LP.url;
+    LP.el.play().then(function(){ LP.st = ''; lpShow(); }).catch(function(){ LP.st = '▶ 재생 버튼을 눌러 주세요'; lpShow(); });
+    var nk = LP.list[LP.pos + 1]; if (nk) LP.next = {k:nk, p:lpGet(nk)};   // 다음 곡 미리 받기
+  }).catch(function(){ if (LP.on && LP.pos === my) { LP.st = '이 노래를 받지 못해서 넘어가요'; lpShow(); setTimeout(function(){ lpGo(1); }, 1500); } });
+}
+function lpGo(d){ if (!LP.on) return; var n = LP.pos + d; if (n >= LP.list.length) { if (d > 0) { LP.pos = 0; } else return; } else if (n < 0) return; else LP.pos = n; LP.el.pause(); lpLoad(); }
+function lpToggle(){ if (!LP.el) return; if (LP.el.paused) LP.el.play().catch(function(){}); else LP.el.pause(); lpShow(); }
+function lpShuf(){ LP.shuffle = !LP.shuffle; if (LP.shuffle) { lpShuffleList(); LP.next = null; var nk = LP.list[1]; if (nk) LP.next = {k:nk, p:lpGet(nk)}; } lpShow(); }
+function lpStop(){ LP.on = false; if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
+function lpSeek(v){ if (LP.el && LP.el.duration) LP.el.currentTime = LP.el.duration * v / 1000; }
+function lpTick(){ var s = $('lpSeek'), t = $('lpTime'); if (!s || !LP.el || !LP.el.duration) return; s.value = Math.round(LP.el.currentTime / LP.el.duration * 1000); t.textContent = fmt(LP.el.currentTime) + ' / ' + fmt(LP.el.duration); }
+function lpShow(){
+  var b = $('lpBar'); if (!b || !LP.on) return; var k = LP.list[LP.pos] || {};
+  b.innerHTML = '<div class="row"><div class="now"><b>🎧 ' + esc(k.title || '') + '</b><small>' + esc(k.artist || '') + ' · ' + (LP.pos + 1) + '/' + LP.list.length + '곡' + (LP.label ? ' · ' + esc(LP.label) : '') + (LP.orig === false && !LP.st ? ' · 원곡이 없어 반주로 나와요' : '') + '</small>' + (LP.st ? '<div class="st">' + esc(LP.st) + '</div>' : '') + '</div>' +
+    '<button class="lb" onclick="lpGo(-1)" title="이전 곡">⏮</button><button class="lb on" onclick="lpToggle()" title="재생/멈춤">' + (LP.el && !LP.el.paused ? '⏸' : '▶') + '</button><button class="lb" onclick="lpGo(1)" title="다음 곡">⏭</button>' +
+    '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
+    '<div class="row"><input type="range" id="lpSeek" min="0" max="1000" value="0" oninput="lpSeek(this.value)" style="flex:1"><span class="st" id="lpTime"></span></div>';
+  lpTick();
+}
 /* ---------- 모든 노래 미리 받기 (기기에 보관해서 다음부터 바로 시작) ---------- */
 var PF = {busy:false, i:0, have:{}, fail:0, why:''};
 function pfOff(){ try { return localStorage.getItem('pfoff') === '1'; } catch (e) { return false; } }
@@ -475,6 +606,7 @@ function pfNext(){
   });
 }
 function song(i){
+  if (LP.on) lpStop(); PICK.on = false; PICK.set = [];
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
   $('view').innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="homebtn" onclick="home()">🏠 처음으로</button>' + (nextIdx(i) >= 0 ? '<button class="homebtn" onclick="song(' + nextIdx(i) + ')">' + (NLMODE ? '다음 가사 없는 노래 ▶' : '다음 노래 ▶') + ' <small style="opacity:.7">' + esc(LIST[nextIdx(i)].title) + '</small></button>' : '') + '</div>' +
