@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 원곡미리받기</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 받는동안화면켜짐</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -621,6 +621,13 @@ function lpShow(){
 }
 /* ---------- 모든 노래 미리 받기 (기기에 보관해서 다음부터 바로 시작) ---------- */
 var PF = {busy:false, i:0, j:0, have:{}, hasO:{}, fail:0, failO:0, why:''};   // have = 반주, hasO = 원곡(가수 목소리)
+function pfWake(on){   // 미리 받는 동안 화면이 꺼지지 않게 (다 받거나 멈추면 원래대로)
+  try {
+    if (on && !PF.wl && navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ PF.wl = l; l.addEventListener('release', function(){ PF.wl = null; }); }).catch(function(){});
+    if (!on && PF.wl) { PF.wl.release(); PF.wl = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState == 'visible' && PF.busy && !pfOff()) pfWake(true); });
 function pfOff(){ try { return localStorage.getItem('pfoff') === '1'; } catch (e) { return false; } }
 function pfCount(){ var n = 0; LIST.forEach(function(k){ if (PF.have[k.mr]) n++; }); return n; }
 function pfCountO(){ var n = 0; LIST.forEach(function(k){ if (PF.hasO[k.orig]) n++; }); return n; }
@@ -633,29 +640,29 @@ function pfShow(){
     : '📥 모든 노래를 이 기기에 미리 받는 중… ' + cnt + (n < t ? ' (반주 먼저, 다음에 원곡)' : '') + ' (노래 부르는 동안은 잠깐 쉬어요)'));
   e.innerHTML = s + (!all ? ' <button class="btn ghost" style="padding:6px 14px;font-size:15px" onclick="pfToggle()">' + (pfOff() ? '▶ 다시 받기' : '⏸ 멈추기') + '</button>' : '');
 }
-function pfToggle(){ try { localStorage.setItem('pfoff', pfOff() ? '0' : '1'); } catch (e) {} PF.why = ''; if (!pfOff()) pfStart(); pfShow(); }
+function pfToggle(){ try { localStorage.setItem('pfoff', pfOff() ? '0' : '1'); } catch (e) {} PF.why = ''; if (pfOff()) pfWake(false); if (!pfOff()) pfStart(); pfShow(); }
 function pfStart(){
   if (PF.busy || pfOff() || !window.caches || !LIST.length) { pfShow(); return; }
-  PF.busy = true; PF.i = 0; PF.j = 0; PF.failO = 0;
+  PF.busy = true; PF.i = 0; PF.j = 0; PF.failO = 0; pfWake(true);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch (e) {}
   ccOpen().then(function(c){ return c ? c.keys() : []; }).then(function(ks){
     ks.forEach(function(r){ var m = decodeURIComponent(r.url.split('/kc/')[1] || ''); if (m.indexOf('mr_') === 0) PF.have[m.slice(3)] = 1; if (m.indexOf('og_') === 0) PF.hasO[m.slice(3)] = 1; });
     pfShow(); PF.w = 2; pfNext(); pfNext();
-  }).catch(function(){ PF.busy = false; });
+  }).catch(function(){ PF.busy = false; pfWake(false); });
 }
 function pfNext(){
-  if (pfOff()) { if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
+  if (pfOff()) { if (--PF.w <= 0) { PF.busy = false; pfWake(false); } pfShow(); return; }
   if (K && K.run) { setTimeout(pfNext, 15000); return; }
   while (PF.i < LIST.length && PF.have[LIST[PF.i].mr]) PF.i++;
   var orig = PF.i >= LIST.length, k;
   if (orig) {   // 반주를 다 받았으면 원곡(가수 목소리)도 받기
     while (PF.j < LIST.length && PF.hasO[LIST[PF.j].orig]) PF.j++;
-    if (PF.j >= LIST.length) { if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
+    if (PF.j >= LIST.length) { if (--PF.w <= 0) { PF.busy = false; pfWake(false); } pfShow(); return; }
     k = LIST[PF.j]; PF.j++;
   } else { k = LIST[PF.i]; PF.i++; }
   var room = (navigator.storage && navigator.storage.estimate) ? navigator.storage.estimate().catch(function(){ return null; }) : Promise.resolve(null);
   room.then(function(est){
-    if (est && est.quota && est.quota - est.usage < 300 * 1048576) { PF.why = '기기 저장 공간이 모자라서 더 받지 못했어요.'; if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
+    if (est && est.quota && est.quota - est.usage < 300 * 1048576) { PF.why = '기기 저장 공간이 모자라서 더 받지 못했어요.'; if (--PF.w <= 0) { PF.busy = false; pfWake(false); } pfShow(); return; }
     var job = orig ? origBlob(k).then(function(){ PF.hasO[k.orig] = 1; }, function(){ PF.failO++; })
                    : ccMr(k.mr).then(function(){ PF.have[k.mr] = 1; return ccMel(k.mel).catch(function(){}); }, function(){ PF.fail++; });
     return job.then(function(){ pfShow(); setTimeout(pfNext, 500); });
