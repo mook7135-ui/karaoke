@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 3곡미리</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 원곡미리받기</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -587,7 +587,7 @@ function origBlob(k){
         if (n === 0 && j.parts > 1) { var rest = []; for (var q = 1; q < j.parts; q++) rest.push(one(q, 3)); return Promise.all(rest); }
       });
     }
-    return one(0, 3).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); return bl; });
+    return one(0, 3).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); try { PF.hasO[k.orig] = 1; } catch (x) {} return bl; });
   });
 }
 function lpGet(k){  // 원곡을 받고, 안 되면 반주로
@@ -620,24 +620,26 @@ function lpShow(){
   lpTick();
 }
 /* ---------- 모든 노래 미리 받기 (기기에 보관해서 다음부터 바로 시작) ---------- */
-var PF = {busy:false, i:0, have:{}, fail:0, why:''};
+var PF = {busy:false, i:0, j:0, have:{}, hasO:{}, fail:0, failO:0, why:''};   // have = 반주, hasO = 원곡(가수 목소리)
 function pfOff(){ try { return localStorage.getItem('pfoff') === '1'; } catch (e) { return false; } }
 function pfCount(){ var n = 0; LIST.forEach(function(k){ if (PF.have[k.mr]) n++; }); return n; }
+function pfCountO(){ var n = 0; LIST.forEach(function(k){ if (PF.hasO[k.orig]) n++; }); return n; }
 function pfShow(){
-  var e = $('pfBox'); if (!e) return; var n = pfCount(), t = LIST.length;
-  var s = n >= t ? '✅ 모든 노래(' + t + '곡)를 이 기기에 받아 두었어요. 어떤 노래든 바로 시작돼요.'
-    : (pfOff() ? '⏸ 노래 미리 받기를 멈췄어요. 받은 노래 <b>' + n + '/' + t + '곡</b>'
-    : (PF.why ? '⚠️ ' + PF.why + ' 받은 노래 <b>' + n + '/' + t + '곡</b>'
-    : '📥 모든 노래를 이 기기에 미리 받는 중… <b>' + n + '/' + t + '곡</b> (노래 부르는 동안은 잠깐 쉬어요)'));
-  e.innerHTML = s + (n < t ? ' <button class="btn ghost" style="padding:6px 14px;font-size:15px" onclick="pfToggle()">' + (pfOff() ? '▶ 다시 받기' : '⏸ 멈추기') + '</button>' : '');
+  var e = $('pfBox'); if (!e) return; var n = pfCount(), o = pfCountO(), t = LIST.length, all = n >= t && o + PF.failO >= t;
+  var cnt = '반주 <b>' + n + '/' + t + '곡</b> · 원곡(가수 목소리) <b>' + o + '/' + t + '곡</b>';
+  var s = all ? '✅ 모든 노래의 반주와 원곡을 이 기기에 받아 두었어요 (반주 ' + n + '곡 · 원곡 ' + o + '곡). 노래방도 음악 듣기도 바로 시작돼요.' + (PF.failO ? ' <small style="opacity:.7">(원곡을 받을 수 없는 곡 ' + PF.failO + '곡은 반주로 나와요)</small>' : '')
+    : (pfOff() ? '⏸ 노래 미리 받기를 멈췄어요. ' + cnt
+    : (PF.why ? '⚠️ ' + PF.why + ' ' + cnt
+    : '📥 모든 노래를 이 기기에 미리 받는 중… ' + cnt + (n < t ? ' (반주 먼저, 다음에 원곡)' : '') + ' (노래 부르는 동안은 잠깐 쉬어요)'));
+  e.innerHTML = s + (!all ? ' <button class="btn ghost" style="padding:6px 14px;font-size:15px" onclick="pfToggle()">' + (pfOff() ? '▶ 다시 받기' : '⏸ 멈추기') + '</button>' : '');
 }
 function pfToggle(){ try { localStorage.setItem('pfoff', pfOff() ? '0' : '1'); } catch (e) {} PF.why = ''; if (!pfOff()) pfStart(); pfShow(); }
 function pfStart(){
   if (PF.busy || pfOff() || !window.caches || !LIST.length) { pfShow(); return; }
-  PF.busy = true; PF.i = 0;
+  PF.busy = true; PF.i = 0; PF.j = 0; PF.failO = 0;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch (e) {}
   ccOpen().then(function(c){ return c ? c.keys() : []; }).then(function(ks){
-    ks.forEach(function(r){ var m = decodeURIComponent(r.url.split('/kc/')[1] || ''); if (m.indexOf('mr_') === 0) PF.have[m.slice(3)] = 1; });
+    ks.forEach(function(r){ var m = decodeURIComponent(r.url.split('/kc/')[1] || ''); if (m.indexOf('mr_') === 0) PF.have[m.slice(3)] = 1; if (m.indexOf('og_') === 0) PF.hasO[m.slice(3)] = 1; });
     pfShow(); PF.w = 2; pfNext(); pfNext();
   }).catch(function(){ PF.busy = false; });
 }
@@ -645,13 +647,18 @@ function pfNext(){
   if (pfOff()) { if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
   if (K && K.run) { setTimeout(pfNext, 15000); return; }
   while (PF.i < LIST.length && PF.have[LIST[PF.i].mr]) PF.i++;
-  if (PF.i >= LIST.length) { if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
-  var k = LIST[PF.i]; PF.i++;
+  var orig = PF.i >= LIST.length, k;
+  if (orig) {   // 반주를 다 받았으면 원곡(가수 목소리)도 받기
+    while (PF.j < LIST.length && PF.hasO[LIST[PF.j].orig]) PF.j++;
+    if (PF.j >= LIST.length) { if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
+    k = LIST[PF.j]; PF.j++;
+  } else { k = LIST[PF.i]; PF.i++; }
   var room = (navigator.storage && navigator.storage.estimate) ? navigator.storage.estimate().catch(function(){ return null; }) : Promise.resolve(null);
   room.then(function(est){
     if (est && est.quota && est.quota - est.usage < 300 * 1048576) { PF.why = '기기 저장 공간이 모자라서 더 받지 못했어요.'; if (--PF.w <= 0) PF.busy = false; pfShow(); return; }
-    return ccMr(k.mr).then(function(){ PF.have[k.mr] = 1; return ccMel(k.mel).catch(function(){}); }, function(){ PF.fail++; })
-      .then(function(){ pfShow(); setTimeout(pfNext, 500); });
+    var job = orig ? origBlob(k).then(function(){ PF.hasO[k.orig] = 1; }, function(){ PF.failO++; })
+                   : ccMr(k.mr).then(function(){ PF.have[k.mr] = 1; return ccMel(k.mel).catch(function(){}); }, function(){ PF.fail++; });
+    return job.then(function(){ pfShow(); setTimeout(pfNext, 500); });
   });
 }
 function song(i){
@@ -715,7 +722,7 @@ function kLoadOrig(k){
   }
   K.origLoading = ccGet('og_' + k.orig).then(function(b){
     if (b && b.size) return b;
-    return one(0).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); return bl; });
+    return one(0).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); try { PF.hasO[k.orig] = 1; } catch (x) {} return bl; });
   }).then(function(bl){
     ORIGCACHE[k.orig] = URL.createObjectURL(bl);
     if (K && K.k === k) { K.origUrl = ORIGCACHE[k.orig]; K.origLoading = null; kReady(); kSwap(); }
