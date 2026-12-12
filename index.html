@@ -640,7 +640,7 @@ function pfShow(){
     : '📥 모든 노래를 이 기기에 미리 받는 중… ' + cnt + (n < t ? ' (반주 먼저, 다음에 원곡)' : '') + ' (노래 부르는 동안은 잠깐 쉬어요)'));
   e.innerHTML = s + (!all ? ' <button class="btn ghost" style="padding:6px 14px;font-size:15px" onclick="pfToggle()">' + (pfOff() ? '▶ 다시 받기' : '⏸ 멈추기') + '</button>' : '');
 }
-function pfToggle(){ try { localStorage.setItem('pfoff', pfOff() ? '0' : '1'); } catch (e) {} PF.why = ''; if (pfOff()) pfWake(false); if (!pfOff()) pfStart(); pfShow(); }
+function pfToggle(){ try { localStorage.setItem('pfoff', pfOff() ? '0' : '1'); } catch (e) {} PF.why = ''; pfWake(!pfOff()); if (!pfOff()) pfStart(); pfShow(); }
 function pfStart(){
   if (PF.busy || pfOff() || !window.caches || !LIST.length) { pfShow(); return; }
   PF.busy = true; PF.i = 0; PF.j = 0; PF.failO = 0; pfWake(true);
