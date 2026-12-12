@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월12일 듣고싶은</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 전체선택</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -539,11 +539,17 @@ var LP = {list:[], pos:0, el:null, url:null, on:false, shuffle:false, next:null}
 var PICK = {on:false, set:[]};
 function fsToggle(){ try { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); else (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
 function cardTap(i){ if (!PICK.on) return song(i); var p = PICK.set.indexOf(i); if (p >= 0) PICK.set.splice(p, 1); else PICK.set.push(i); var c = document.querySelector('#songGrid .card[data-i="' + i + '"]'); if (c) c.classList.toggle('pick', p < 0); pickShow(); }
+function pickAll(){
+  var g = $('songGrid'); if (!g) return;
+  if (!PICK.on) PICK.on = true;
+  Array.prototype.forEach.call(g.children, function(c){ if (c.style.display == 'none') return; var i = +c.dataset.i; if (PICK.set.indexOf(i) < 0) PICK.set.push(i); c.classList.add('pick'); });
+  pickShow();
+}
 function pickToggle(){ PICK.on = !PICK.on; if (!PICK.on) { PICK.set = []; Array.prototype.forEach.call(document.querySelectorAll('#songGrid .card.pick'), function(c){ c.classList.remove('pick'); }); } pickShow(); }
 function pickShow(){
   var b = $('pickBtn'), m = $('pickMsg'); if (!b || !m) return;
   b.textContent = PICK.on ? '✖ 고르기 끝내기' : '✅ 골라서 듣기'; b.className = 'btn big ' + (PICK.on ? 'wine' : 'ghost');
-  m.innerHTML = PICK.on ? ('듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). 고른 노래 <b>' + PICK.set.length + '곡</b> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button> <button class="btn gold" onclick="favEdit(true)">💖 듣고싶은에 넣기</button> <button class="btn ghost" onclick="favEdit(false)">💔 듣고싶은에서 빼기</button>' : '')) : '';
+  m.innerHTML = PICK.on ? ('듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). <button class="btn gold" onclick="pickAll()">☑ 보이는 곡 전체 선택</button> 고른 노래 <b>' + PICK.set.length + '곡</b> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button> <button class="btn gold" onclick="favEdit(true)">💖 듣고싶은에 넣기</button> <button class="btn ghost" onclick="favEdit(false)">💔 듣고싶은에서 빼기</button>' : '')) : '';
 }
 function lpPlayShown(){
   var g = $('songGrid'); if (!g) return; var a = [];
