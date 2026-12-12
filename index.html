@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 입력고정</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 선택고정</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -206,12 +206,12 @@ function home(){
       var fld = 'style="flex:1;min-width:170px"';
       h += '<div class="homeTop"><div class="panel" style="margin-bottom:16px"><b style="font-size:20px">🔍 노래 찾기</b><div class="note">칸을 하나만 채워도, 여러 개 같이 채워도 돼요. 쓰는 동안 바로 걸러져요.</div>' +
         '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
-          '<input type="text" id="fA" placeholder="👤 가수 이름" autocomplete="off" ' + fld + ' oninput="songFilter()">' +
-          '<input type="text" id="fT" placeholder="🎵 노래 제목" autocomplete="off" ' + fld + ' oninput="songFilter()">' +
+          '<input type="text" id="fA" placeholder="👤 가수 이름" autocomplete="off" ' + fld + ' oninput="songFilter(1)">' +
+          '<input type="text" id="fT" placeholder="🎵 노래 제목" autocomplete="off" ' + fld + ' oninput="songFilter(1)">' +
         '</div><div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
-          '<select id="fE" class="sel" ' + fld + ' onchange="songFilter()">' + eras.map(function(e){ return '<option value="' + e[0] + '">' + (e[0] ? '📅 ' : '📅 ') + e[1] + '</option>'; }).join('') + '</select>' +
-          '<select id="fG" class="sel" ' + fld + ' onchange="songFilter()"><option value="-1">🎼 전체 장르</option>' + GEN.map(function(g, gi){ return gused[gi] ? '<option value="' + gi + '">🎼 ' + esc(g) + '</option>' : ''; }).join('') + '</select>' +
-          '<select id="fM" class="sel" ' + fld + ' onchange="songFilter()"><option value="-1">🌦 전체 분위기</option>' + MOODS.map(function(g, gi){ return (mused[gi] || 0) >= 3 ? '<option value="' + gi + '">🌦 ' + esc(MLAB[g] || g) + ' (' + mused[gi] + ')</option>' : ''; }).join('') + '</select>' +
+          '<select id="fE" class="sel" ' + fld + ' onchange="songFilter(1)">' + eras.map(function(e){ return '<option value="' + e[0] + '">' + (e[0] ? '📅 ' : '📅 ') + e[1] + '</option>'; }).join('') + '</select>' +
+          '<select id="fG" class="sel" ' + fld + ' onchange="songFilter(1)"><option value="-1">🎼 전체 장르</option>' + GEN.map(function(g, gi){ return gused[gi] ? '<option value="' + gi + '">🎼 ' + esc(g) + '</option>' : ''; }).join('') + '</select>' +
+          '<select id="fM" class="sel" ' + fld + ' onchange="songFilter(1)"><option value="-1">🌦 전체 분위기</option>' + MOODS.map(function(g, gi){ return (mused[gi] || 0) >= 3 ? '<option value="' + gi + '">🌦 ' + esc(MLAB[g] || g) + ' (' + mused[gi] + ')</option>' : ''; }).join('') + '</select>' +
         '</div><div class="bar" style="justify-content:flex-start;margin-top:10px">' +
           '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
           '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn gold big" id="favBtn" onclick="songNew()">💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
@@ -233,9 +233,11 @@ function songShow(test, label){
   var g = $('songGrid'); if (!g) return; var n = 0;
   Array.prototype.forEach.call(g.children, function(c){ var ok = test(LIST[+c.dataset.i]); c.style.display = ok ? '' : 'none'; if (ok) n++; });
   $('sMsg').textContent = n ? label + ' ' + n + '곡' : label + ' — 찾는 노래가 없어요. 글자를 줄여서 다시 찾아 보세요.';
-  var ae = document.activeElement; if (n && !(ae && ae.tagName == 'INPUT' && ae.type == 'text')) g.scrollIntoView({behavior:'smooth', block:'start'});
+  if (n && !NOSCROLL) g.scrollIntoView({behavior:'smooth', block:'start'});
 }
-function songFilter(){
+var NOSCROLL = false;
+function songFilter(q){
+  NOSCROLL = !!q; setTimeout(function(){ NOSCROLL = false; }, 0);
   var A = sNorm($('fA') ? $('fA').value : ''), T = sNorm($('fT') ? $('fT').value : ''), E = +($('fE') ? $('fE').value : 0), G = +($('fG') ? $('fG').value : -1), MD = +($('fM') ? $('fM').value : -1);
   if (!A && !T && !E && G < 0 && MD < 0) return NLMODE ? songNoLyr() : songAll();
   NLMODE = false; FAVMODE = false; var lab = [];
