@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월12일 가사정리</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월12일 새로운곡</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -156,6 +156,10 @@ var LIST = [];
 /* 가사가 없는 곡 (12월6일 기준) — 가사를 넣으면 이 기기에서 자동으로 빠짐 */
 var NOLYR = ["1YtGGn5upqGzVzNCrTb4H05J-BqZmeNEH", "1x65v4Ceurz4tSBlb2oW_4q8WZlBReznT", "1SKU0E6xp8JArZIPShe5AA5I2XqHnHDpr", "1A0AkptplsFECymcgIRpJVpRcE2g5spQp", "1qzrJgRS4tPgwNPzBvWGXqFvX9wukusFS", "1_Mnmcqy__WAiYdgRHn1e1XdrPQumHyqU", "1nmpYx93gAWNqY4PwH0m9xnYr7iPyJA2i", "11HmjkaUF0v6is8myL8qz_K6ec5LcXkcr"];
 var NLMODE = false;
+/* 🆕 새로운 곡 (12월12일에 넣은 곡) — 새 곡을 넣으면 여기에 orig를 더한다 */
+var NEWSONG = ["1XvOIqiwAdaP8jxhcORpzO4WK6fcNBp-o", "12jV_eiz8d56Hqx7bS3Hx4KpjqaiZjkmI", "1QbCOjrfbY7xE-rpBc3yLXNiRmDVerIjG", "1-eTiExKE49mbgLb4lV4cms5Y_VvbjJRd", "1HBB1xoFkPRTSGwJCSm_n64Z-V5v1T9Sn", "14AF8fyEpC0ojDreSfi6fCC7al_AHa-RU", "1sN2Gmo79nyG7lf2O3RFrcQ3o7Q3_eZK9", "1PUEsaGLNAnuw9OS-TvGMTv3RzkzoWv6F", "134YM6bUNn_H-2umgcd268_fkH14U5lX9", "1K6-KvpRyJlQZ5PgJ7Wza_TMA_Tp6pUOm", "1iu87e1gVV9TGK57dzxih_46-O1Kk3-mb", "1ACCcaui11b8fAL3gkqrUjEbdXIFM4vmD", "1XIWRMMAIif8NNLN2iGAJdw9xVDrmoffg", "1YvZR-00BpRh5bP68n-PBJRooyhxBvYCp", "1EJOfFJx6zR13w9M1I9qSpxvSSnSW9gDu", "1zdXfF4yFGVgNXg14gCM9m3EWFuAA83R7"];
+function isNew(k){ return NEWSONG.indexOf(k.orig) >= 0; }
+function songNew(){ NLMODE = false; fClear(); songShow(isNew, '🆕 새로운 곡'); if ($('sMsg') && LIST.filter(isNew).length) $('sMsg').textContent += ' — 🎧 전부 음악 틀어줘를 누르면 이 곡들만 나와요'; }
 /* 곡별 시대(10년 단위)·장르(번호 묶음) */
 var GEN = ["발라드", "댄스", "락·밴드", "힙합", "R&B·소울", "포크·통기타", "트로트", "인디·어쿠스틱", "OST", "팝송", "클래식", "재즈", "샹송", "뉴에이지·연주곡", "영화음악·뮤지컬", "동요", "캐롤", "발레", "팝페라"];
 var MOODS = ["비 오는 날", "겨울·눈", "봄", "여름·바다", "가을", "사랑·설렘", "이별·슬픔", "추억·그리움", "신나는", "잔잔한·휴식", "카페", "드라이브·여행", "아침", "밤·새벽", "응원·희망", "위로", "축하·결혼", "가족", "우정", "술 한잔", "크리스마스", "태교·아이", "집중·공부"];
@@ -196,9 +200,9 @@ function home(){
           '<select id="fM" class="sel" ' + fld + ' onchange="songFilter()"><option value="-1">🌦 전체 분위기</option>' + MOODS.map(function(g, gi){ return (mused[gi] || 0) >= 3 ? '<option value="' + gi + '">🌦 ' + esc(MLAB[g] || g) + ' (' + mused[gi] + ')</option>' : ''; }).join('') + '</select>' +
         '</div><div class="bar" style="justify-content:flex-start;margin-top:10px">' +
           '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
-          '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
+          '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn gold big" onclick="songNew()">🆕 새로운 곡 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
         '</div><div class="msg" id="pickMsg" style="text-align:left"></div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div><div id="ttSlot"></div></div>';
-      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">🎵</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
+      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">' + (isNew(k) ? '🆕' : '🎵') + '</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
