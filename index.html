@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월12일 새로운곡</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월12일 듣고싶은</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -156,10 +156,24 @@ var LIST = [];
 /* 가사가 없는 곡 (12월6일 기준) — 가사를 넣으면 이 기기에서 자동으로 빠짐 */
 var NOLYR = ["1YtGGn5upqGzVzNCrTb4H05J-BqZmeNEH", "1x65v4Ceurz4tSBlb2oW_4q8WZlBReznT", "1SKU0E6xp8JArZIPShe5AA5I2XqHnHDpr", "1A0AkptplsFECymcgIRpJVpRcE2g5spQp", "1qzrJgRS4tPgwNPzBvWGXqFvX9wukusFS", "1_Mnmcqy__WAiYdgRHn1e1XdrPQumHyqU", "1nmpYx93gAWNqY4PwH0m9xnYr7iPyJA2i", "11HmjkaUF0v6is8myL8qz_K6ec5LcXkcr"];
 var NLMODE = false;
-/* 🆕 새로운 곡 (12월12일에 넣은 곡) — 새 곡을 넣으면 여기에 orig를 더한다 */
+/* 💖 듣고싶은 — 서버(듣고싶은.json)에 저장해 모든 기기가 같이 씀. 서버에 아직 없으면 NEWSONG(12월12일 넣은 16곡)으로 시작 */
 var NEWSONG = ["1XvOIqiwAdaP8jxhcORpzO4WK6fcNBp-o", "12jV_eiz8d56Hqx7bS3Hx4KpjqaiZjkmI", "1QbCOjrfbY7xE-rpBc3yLXNiRmDVerIjG", "1-eTiExKE49mbgLb4lV4cms5Y_VvbjJRd", "1HBB1xoFkPRTSGwJCSm_n64Z-V5v1T9Sn", "14AF8fyEpC0ojDreSfi6fCC7al_AHa-RU", "1sN2Gmo79nyG7lf2O3RFrcQ3o7Q3_eZK9", "1PUEsaGLNAnuw9OS-TvGMTv3RzkzoWv6F", "134YM6bUNn_H-2umgcd268_fkH14U5lX9", "1K6-KvpRyJlQZ5PgJ7Wza_TMA_Tp6pUOm", "1iu87e1gVV9TGK57dzxih_46-O1Kk3-mb", "1ACCcaui11b8fAL3gkqrUjEbdXIFM4vmD", "1XIWRMMAIif8NNLN2iGAJdw9xVDrmoffg", "1YvZR-00BpRh5bP68n-PBJRooyhxBvYCp", "1EJOfFJx6zR13w9M1I9qSpxvSSnSW9gDu", "1zdXfF4yFGVgNXg14gCM9m3EWFuAA83R7"];
-function isNew(k){ return NEWSONG.indexOf(k.orig) >= 0; }
-function songNew(){ NLMODE = false; fClear(); songShow(isNew, '🆕 새로운 곡'); if ($('sMsg') && LIST.filter(isNew).length) $('sMsg').textContent += ' — 🎧 전부 음악 틀어줘를 누르면 이 곡들만 나와요'; }
+var FAV = NEWSONG.slice(), FAVOK = false;
+function favLoad(){ return api({api:'fav'}).then(function(j){ if (Array.isArray(j.fav)) FAV = j.fav; FAVOK = true; }).catch(function(){ FAVOK = false; }); }
+function favSave(){ return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:KEY, api:'favsave', fav:FAV})}).then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err || 'fail'); return j; }); }
+function isNew(k){ return FAV.indexOf(k.orig) >= 0; }
+function favCount(){ var b = $('favBtn'); if (b) b.textContent = '💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)'; }
+function favCards(){ Array.prototype.forEach.call(document.querySelectorAll('#songGrid .card'), function(c){ var e = c.querySelector('.em'); if (e) e.textContent = isNew(LIST[+c.dataset.i]) ? '💖' : '🎵'; }); }
+function favEdit(add){
+  if (!PICK.set.length) return; var m = $('pickMsg'), n = 0;
+  PICK.set.forEach(function(i){ var o = LIST[i].orig, p = FAV.indexOf(o); if (add && p < 0) { FAV.push(o); n++; } if (!add && p >= 0) { FAV.splice(p, 1); n++; } });
+  favCount(); favCards();
+  if (m) m.innerHTML = '저장하는 중…';
+  favSave().then(function(){ pickToggle(); if ($('pickMsg')) $('pickMsg').innerHTML = '💖 듣고싶은에서 ' + n + '곡 ' + (add ? '넣었어요' : '뺐어요') + ' (지금 ' + LIST.filter(isNew).length + '곡, 모든 기기에 같이 저장돼요)'; if (FAVMODE) songNew(); })
+    .catch(function(e){ if (m) m.innerHTML = '⚠ 저장하지 못했어요 (' + (e && e.message || e) + '). 잠시 뒤 다시 해 주세요.'; });
+}
+var FAVMODE = false;
+function songNew(){ NLMODE = false; fClear(); FAVMODE = true; songShow(isNew, '💖 듣고싶은'); if ($('sMsg') && LIST.filter(isNew).length) $('sMsg').textContent += ' — 🎧 전부 음악 틀어줘를 누르면 이 곡들만 나와요'; }
 /* 곡별 시대(10년 단위)·장르(번호 묶음) */
 var GEN = ["발라드", "댄스", "락·밴드", "힙합", "R&B·소울", "포크·통기타", "트로트", "인디·어쿠스틱", "OST", "팝송", "클래식", "재즈", "샹송", "뉴에이지·연주곡", "영화음악·뮤지컬", "동요", "캐롤", "발레", "팝페라"];
 var MOODS = ["비 오는 날", "겨울·눈", "봄", "여름·바다", "가을", "사랑·설렘", "이별·슬픔", "추억·그리움", "신나는", "잔잔한·휴식", "카페", "드라이브·여행", "아침", "밤·새벽", "응원·희망", "위로", "축하·결혼", "가족", "우정", "술 한잔", "크리스마스", "태교·아이", "집중·공부"];
@@ -169,7 +183,7 @@ function noLyr(k){ return NOLYR.indexOf(k.orig) >= 0 && lyDoneList().indexOf(k.o
 function nextIdx(i){ if (NLMODE) { for (var j = i + 1; j < LIST.length; j++) if (noLyr(LIST[j])) return j; for (j = 0; j < i; j++) if (noLyr(LIST[j])) return j; return -1; } return i + 1 < LIST.length ? i + 1 : -1; }
 function fClear(){ ['fA','fT'].forEach(function(x){ if ($(x)) $(x).value = ''; }); if ($('fE')) $('fE').value = '0'; if ($('fG')) $('fG').value = '-1'; if ($('fM')) $('fM').value = '-1'; }
 function nlLeft(){ return LIST.filter(noLyr).length; }
-function songNoLyr(){ NLMODE = true; fClear(); songShow(noLyr, '📝 가사 없는 곡'); }
+function songNoLyr(){ NLMODE = true; FAVMODE = false; fClear(); songShow(noLyr, '📝 가사 없는 곡'); }
 /* 목록에서 뺀 노래 (사용자 요청: 어머니·love song·녹두꽃 — 김광석) */
 var HIDE = ['1uxAhtqh8QgjOnUglfizAU9GxxUoeAbiW', '1gjfGN70pOCXKsCfdaPbBW4aARgPteb13', '1feVFiT7ytMaRP8AdYn9J-ZAOdhlsfHmg',
   /* 원곡 파일이 정리로 지워진 예전 반주 10곡 — 새로 만든 것으로 바뀜 */
@@ -180,7 +194,7 @@ function home(){
   kStopAll(); mtStop();
   if (!KEY) return keyView();
   $('view').innerHTML = '<div class="msg">노래 목록을 불러오는 중…</div>';
-  api({api:'list'}).then(function(j){
+  Promise.all([api({api:'list'}), favLoad()]).then(function(rr){ var j = rr[0];
     LIST = (j.list || []).filter(function(k){ return HIDE.indexOf(k.orig) < 0; }); var KC = new Intl.Collator('ko'); LIST.sort(function(a, b){ var ha = /^[가-힣]/.test((a.title||'').trim()) ? 0 : 1, hb = /^[가-힣]/.test((b.title||'').trim()) ? 0 : 1; return ha - hb || KC.compare((a.title||'').trim(), (b.title||'').trim()) || KC.compare(a.artist||'', b.artist||''); });
     var h = '';
     if (!LIST.length) h += '<div class="panel note">아직 반주(MR)가 준비된 노래가 없어요. Claude에게 “○○ 노래 MR 만들어줘”라고 하세요.</div>';
@@ -200,9 +214,9 @@ function home(){
           '<select id="fM" class="sel" ' + fld + ' onchange="songFilter()"><option value="-1">🌦 전체 분위기</option>' + MOODS.map(function(g, gi){ return (mused[gi] || 0) >= 3 ? '<option value="' + gi + '">🌦 ' + esc(MLAB[g] || g) + ' (' + mused[gi] + ')</option>' : ''; }).join('') + '</select>' +
         '</div><div class="bar" style="justify-content:flex-start;margin-top:10px">' +
           '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
-          '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn gold big" onclick="songNew()">🆕 새로운 곡 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
+          '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn gold big" id="favBtn" onclick="songNew()">💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
         '</div><div class="msg" id="pickMsg" style="text-align:left"></div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div><div id="ttSlot"></div></div>';
-      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">' + (isNew(k) ? '🆕' : '🎵') + '</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
+      h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">' + (isNew(k) ? '💖' : '🎵') + '</div><div class="nm">' + esc(k.title) + '</div><div class="ct">' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
@@ -224,7 +238,7 @@ function songShow(test, label){
 function songFilter(){
   var A = sNorm($('fA') ? $('fA').value : ''), T = sNorm($('fT') ? $('fT').value : ''), E = +($('fE') ? $('fE').value : 0), G = +($('fG') ? $('fG').value : -1), MD = +($('fM') ? $('fM').value : -1);
   if (!A && !T && !E && G < 0 && MD < 0) return NLMODE ? songNoLyr() : songAll();
-  NLMODE = false; var lab = [];
+  NLMODE = false; FAVMODE = false; var lab = [];
   if (A) lab.push('가수 “' + $('fA').value.trim() + '”'); if (T) lab.push('제목 “' + $('fT').value.trim() + '”');
   if (E) lab.push($('fE').selectedOptions[0].textContent.replace('📅 ', '')); if (G >= 0) lab.push(GEN[G]); if (MD >= 0) lab.push($('fM').selectedOptions[0].textContent.replace('🌦 ', '').replace(/ \(\d+\)$/, ''));
   songShow(function(k){
@@ -237,7 +251,7 @@ function songFilter(){
     return true;
   }, lab.join(' · ') + ' —');
 }
-function songAll(){ NLMODE = false; fClear(); var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
+function songAll(){ NLMODE = false; FAVMODE = false; fClear(); var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
 function keyView(err){
   $('view').innerHTML = '<div class="panel"><b style="font-size:20px">🔑 열쇠가 필요해요</b><div class="note">Claude가 알려 준 노래방 열쇠를 넣어 주세요. 한 번 넣으면 이 기기에서는 다시 묻지 않아요.</div>' +
     (err ? '<div class="note" style="color:var(--bad)">' + esc(err) + '</div>' : '') +
@@ -529,7 +543,7 @@ function pickToggle(){ PICK.on = !PICK.on; if (!PICK.on) { PICK.set = []; Array.
 function pickShow(){
   var b = $('pickBtn'), m = $('pickMsg'); if (!b || !m) return;
   b.textContent = PICK.on ? '✖ 고르기 끝내기' : '✅ 골라서 듣기'; b.className = 'btn big ' + (PICK.on ? 'wine' : 'ghost');
-  m.innerHTML = PICK.on ? ('듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). 고른 노래 <b>' + PICK.set.length + '곡</b> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button>' : '')) : '';
+  m.innerHTML = PICK.on ? ('듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). 고른 노래 <b>' + PICK.set.length + '곡</b> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button> <button class="btn gold" onclick="favEdit(true)">💖 듣고싶은에 넣기</button> <button class="btn ghost" onclick="favEdit(false)">💔 듣고싶은에서 빼기</button>' : '')) : '';
 }
 function lpPlayShown(){
   var g = $('songGrid'); if (!g) return; var a = [];
