@@ -134,7 +134,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 전체선택</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 입력고정</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -233,7 +233,7 @@ function songShow(test, label){
   var g = $('songGrid'); if (!g) return; var n = 0;
   Array.prototype.forEach.call(g.children, function(c){ var ok = test(LIST[+c.dataset.i]); c.style.display = ok ? '' : 'none'; if (ok) n++; });
   $('sMsg').textContent = n ? label + ' ' + n + '곡' : label + ' — 찾는 노래가 없어요. 글자를 줄여서 다시 찾아 보세요.';
-  if (n) g.scrollIntoView({behavior:'smooth', block:'start'});
+  var ae = document.activeElement; if (n && !(ae && ae.tagName == 'INPUT' && ae.type == 'text')) g.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function songFilter(){
   var A = sNorm($('fA') ? $('fA').value : ''), T = sNorm($('fT') ? $('fT').value : ''), E = +($('fE') ? $('fE').value : 0), G = +($('fG') ? $('fG').value : -1), MD = +($('fM') ? $('fM').value : -1);
