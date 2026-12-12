@@ -169,7 +169,7 @@ function favEdit(add){
   PICK.set.forEach(function(i){ var o = LIST[i].orig, p = FAV.indexOf(o); if (add && p < 0) { FAV.push(o); n++; } if (!add && p >= 0) { FAV.splice(p, 1); n++; } });
   favCount(); favCards();
   if (m) m.innerHTML = '저장하는 중…';
-  favSave().then(function(){ pickToggle(); if ($('pickMsg')) $('pickMsg').innerHTML = '💖 듣고싶은에서 ' + n + '곡 ' + (add ? '넣었어요' : '뺐어요') + ' (지금 ' + LIST.filter(isNew).length + '곡, 모든 기기에 같이 저장돼요)'; if (FAVMODE) songNew(); })
+  favSave().then(function(){ pickToggle(); if ($('pickMsg')) $('pickMsg').innerHTML = (add ? '💖 듣고싶은에 ' : '💔 듣고싶은에서 ') + n + '곡 ' + (add ? '넣었어요' : '뺐어요') + ' (지금 ' + LIST.filter(isNew).length + '곡, 모든 기기에 같이 저장돼요)'; if (FAVMODE) songNew(); })
     .catch(function(e){ if (m) m.innerHTML = '⚠ 저장하지 못했어요 (' + (e && e.message || e) + '). 잠시 뒤 다시 해 주세요.'; });
 }
 var FAVMODE = false;
