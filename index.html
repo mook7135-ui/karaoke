@@ -77,13 +77,17 @@ textarea{width:100%;min-height:220px;font-size:17px;padding:12px;border-radius:1
 #lpBar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(180deg,#3a1a24,#22101a);border-top:2px solid var(--gold);padding:10px 16px 12px 64px;display:none;box-shadow:0 -6px 20px rgba(0,0,0,.45)}
 #lpBar .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
 #lpBar .now{flex:1 1 320px;min-width:0}
-#lpBar .now b{display:block;font-size:19px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lpBar .now b{display:block;width:auto;text-align:left;font-size:19px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lpBar .now small{color:var(--mut);font-size:14px}
 #lpBar .lb{border:0;border-radius:12px;padding:10px 14px;font-size:20px;cursor:pointer;background:rgba(255,255,255,.1);color:var(--txt);font-family:inherit}
 #lpBar .lb.on{background:var(--gold);color:#2a1219}
 #lpBar input[type=range]{width:100%;margin-top:6px}
 #lpBar .st{font-size:13px;color:var(--mut)}
-body.lpOn{padding-bottom:130px}
+body.lpOn{padding-bottom:130px}body.lpOn.lpLyOn{padding-bottom:290px}
+#lpLy{display:none;max-width:1100px;margin:0 auto 8px;background:#120a0d;border:1px solid var(--line);border-radius:16px;padding:10px 14px;text-align:center}
+body.lpLyOn #lpLy{display:block}
+#lpLy .lycur{font-size:30px;min-height:40px}#lpLy .lynext{font-size:20px;min-height:28px;margin-top:4px}
+@media (max-width:700px){#lpLy .lycur{font-size:23px;min-height:32px}#lpLy .lynext{font-size:16px;min-height:22px}#lpBar .now{flex-basis:100%}body.lpOn.lpLyOn{padding-bottom:300px}}
 #fsBtn{position:fixed;left:12px;bottom:12px;z-index:60;width:44px;height:44px;border-radius:12px;border:1px solid var(--gold);background:rgba(26,13,18,.85);color:var(--gold2);font-size:22px;cursor:pointer}
 
 /* 양옆 3D 턴테이블 (넓은 화면) */
@@ -134,9 +138,9 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 책번호찾기</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 음악듣기가사</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
-  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
+  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
@@ -291,12 +295,12 @@ function lySet(text, times, saved){
   lyLoadCT();
 }
 // 글자마다 부르는 시간(목소리에서 찾은 것) — ct_<곡ID>.json
-function lyLoadCT(){
-  if (!K || !K.k || !K.ly) return; var o = K.k.orig, ly = K.ly; ly.ct = null;
+function lyLoadCT(ly, o){
+  if (!ly) { if (!K || !K.k || !K.ly) return; o = K.k.orig; ly = K.ly; } ly.ct = null;
   if (!ly.times || ly.auto) return;
   if (!window.CTALL) window.CTALL = fetch('ct_all.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; });
   window.CTALL.then(function(A){ return A[o] || null; }).then(function(d){
-    if (!d || !K || !K.k || K.k.orig !== o || K.ly !== ly || d.n !== ly.lines.length) return;
+    if (!d || d.n !== ly.lines.length) return;
     ly.ct = d.ct.map(function(row, i){
       if (!row) return null;
       var cnt = Array.from(ly.lines[i]).filter(function(c){ return c.trim(); }).length;
@@ -361,8 +365,8 @@ function alignLines(lines, M){
   return starts.map(function(a, i){ var seg = P.slice(a, ends[i]); var on = []; seg.forEach(function(p){ on = on.concat(p.on); }); return {t:Math.round(P[a].s * 100) / 100, end:Math.round(P[ends[i] - 1].e * 100) / 100, on:on.map(function(x){ return Math.round(x * 100) / 100; })}; });
 }
 
-function lyOnsetsFor(times){
-  var all = []; melOnsets(K.mel).forEach(function(p){ all = all.concat(p.on); });
+function lyOnsetsFor(times, mel){
+  var all = []; melOnsets(mel || K.mel).forEach(function(p){ all = all.concat(p.on); });
   return times.map(function(t0, i){ var t1 = i + 1 < times.length ? times[i + 1] : 1e9; return all.filter(function(x){ return x >= t0 - 0.15 && x < t1 - 0.15; }); });
 }
 function lyCompute(){
@@ -379,10 +383,12 @@ function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macin
 function lyOff(){ try { var v = localStorage.getItem('lyoff'); if (v !== null) return +v; } catch (e) {} return isIOS() ? 0.5 : 0; }
 function lyOffSet(d){ var v = Math.round((lyOff() + d) * 10) / 10; v = Math.max(-2, Math.min(2, v)); try { localStorage.setItem('lyoff', v); } catch (e) {} lyOffShow(); }
 function lyOffShow(){ var e = $('lyOffV'); if (!e) return; var v = lyOff(); e.textContent = v == 0 ? '기본' : (v > 0 ? v.toFixed(1) + '초 빠르게' : (-v).toFixed(1) + '초 늦게'); }
-function lyDraw(t){
-  var cur = $('lyCur'), nx = $('lyNext'); if (!cur || !K || !K.ly) return;
+function lyDraw(t, LY, cur, nx){
+  if (!LY) { cur = $('lyCur'); nx = $('lyNext'); if (!K) return; LY = K.ly; }
+  if (!cur || !nx || !LY) return;
   if (t >= 0) t += lyOff();
-  var L = K.ly.lines, T = K.ly.times;
+  var L = LY.lines, T = LY.times;
+  if (!L.length && cur.id == 'lpCur') { cur.dataset.li = ''; cur.textContent = '🎵 이 노래는 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.textContent = ''; return; }
   if (!L.length) { cur.dataset.li = ''; cur.textContent = '🎵 가사가 아직 없어요'; cur.style.background = 'none'; cur.style.color = 'var(--mut)'; nx.innerHTML = '<span class="lyhint">아래 “가사 넣기”에 붙여 넣으면 노래방처럼 나와요</span>'; return; }
   if (!T || t < 0) { cur.dataset.li = ''; cur.textContent = L[0]; cur.style.background = 'none'; cur.style.color = 'var(--txt)'; nx.textContent = L[1] || ''; return; }
   var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.4) i = x;
@@ -391,9 +397,9 @@ function lyDraw(t){
     if (left <= 3) cur.innerHTML = '<span style="font-size:1.6em;font-weight:900">' + Math.max(1, Math.ceil(left)) + '</span>'; else cur.textContent = '♪ 전주 중…';
     nx.textContent = L[0]; return;
   }
-  var f, on = K.ly.on && K.ly.on[i];
+  var f, on = LY.on && LY.on[i];
   if (on && on.length) {
-    if (t < on[0]) f = 0; else { var k = 0; while (k + 1 < on.length && on[k + 1] <= t) k++; var nx = k + 1 < on.length ? on[k + 1] : on[k] + 0.6; f = Math.min(1, (k + Math.min(1, (t - on[k]) / Math.max(0.15, nx - on[k]))) / on.length); }
+    if (t < on[0]) f = 0; else { var k = 0; while (k + 1 < on.length && on[k + 1] <= t) k++; var nxo = k + 1 < on.length ? on[k + 1] : on[k] + 0.6; f = Math.min(1, (k + Math.min(1, (t - on[k]) / Math.max(0.15, nxo - on[k]))) / on.length); }
     f *= 100;
   } else { var end = (i + 1 < T.length ? T[i + 1] : T[i] + 6), span = Math.max(0.8, (end - T[i]) * 0.85); f = Math.max(0, Math.min(1, (t - T[i]) / span)) * 100; }
   // 글자마다 따로 색칠 (아이패드 사파리는 글자 배경 그라데이션이 제때 다시 그려지지 않음)
@@ -403,7 +409,7 @@ function lyDraw(t){
     cur.innerHTML = Array.from(L[i]).map(function(ch){ return '<span class="lc">' + esc(ch) + '</span>'; }).join('');
   }
   var cs = cur.children, cnt = 0; for (var q = 0; q < cs.length; q++) if (cs[q].textContent.trim()) cnt++;
-  var ctr = K.ly.ct && K.ly.ct[i];
+  var ctr = LY.ct && LY.ct[i];
   var n = ctr ? ctr.filter(function(x){ return T[i] + x <= t + 0.05; }).length : Math.round(f / 100 * cnt);
   if (cur.dataset.n != String(n)) {
     cur.dataset.n = String(n); var seen = 0;
@@ -549,7 +555,7 @@ function ttTap(){   // 턴테이블을 누르면: 듣는 중이면 멈춤/다시
   document.body.classList.toggle('spin2');
 }
 /* ---------- 🎧 음악 감상 (음악다방 모드) ---------- */
-var LP = {list:[], pos:0, el:null, url:null, on:false, shuffle:false, next:null, pre:{}, chain:null};
+var LP = {list:[], pos:0, el:null, url:null, on:false, shuffle:false, next:null, pre:{}, chain:null, seq:0, ok:0, ly:null};
 var LPAHEAD = 3;   // 음악 듣는 동안 다음 곡을 몇 곡 앞서 미리 받을지
 function lpPre(){
   if (!LP.on) return; var keep = {};
@@ -582,24 +588,37 @@ function lpPlay(idx, label){
   kStopAll(); mtStop();
   LP.list = idx.map(function(i){ return LIST[i]; }); LP.label = label || ''; LP.pos = 0; LP.on = true; LP.next = null; LP.pre = {}; LP.chain = null;
   if (LP.shuffle) lpShuffleList();
-  if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = function(){ lpGo(1); }; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.src) lpGo(1); }; }
+  if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = function(){ lpGo(1); }; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.getAttribute('src')) lpBad('err'); }; LP.el.onplaying = function(){ LP.ok = LP.seq; LP.st = ''; lpShow(); lpLyTick(); }; }
   try { LP.el.play().catch(function(){}); } catch (e) {}   // 누른 순간에 소리 권한 받기 (아이폰·아이패드)
-  document.body.classList.add('lpOn'); $('lpBar').style.display = 'block'; lpLoad();
+  document.body.classList.add('lpOn'); document.body.classList.toggle('lpLyOn', lpLyWant()); $('lpBar').style.display = 'block'; lpLoad();
 }
 function lpShuffleList(){ var cur = LP.list[LP.pos], a = LP.list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } if (cur) { a.splice(a.indexOf(cur), 1); a.unshift(cur); } LP.list = a; LP.pos = 0; }
+/* 브라우저가 못 트는 원곡(WMA·APE) 대신 쓸 드라이브의 MP3 사본 (원래 번호 → 사본 번호) */
+var ORIGALT = {'1ARoXpQEPUIciW0J28bNbA8bxuXd5qS2u':'1I20SfcjzaCD36Quys0d9gA_hBtBOF_nT', /* 성시경 거리에서 wma → mp3 */ '1amFUbixygaRYvE7biv8QO3ryuV6FDPAo':'1uQhc7a_Fv4gUaTfj0nemed45wvQArQsW' /* 박강성 문밖에 있는 그대 ape → mp3 */};
+function ogId(k){ return ORIGALT[k.orig] || k.orig; }
+/* 받은 파일의 앞부분을 보고 진짜 형식(flac·mp3·m4a…)을 붙여 줌 — 형식이 틀리게 붙어 있으면 휴대폰에서 재생이 멈춰 있을 수 있음 */
+function audFix(b){
+  return b.slice(0, 12).arrayBuffer().then(function(ab){
+    var u = new Uint8Array(ab), s = String.fromCharCode.apply(null, u), t = b.type || 'audio/mpeg';
+    if (s.indexOf('fLaC') === 0) t = 'audio/flac'; else if (s.indexOf('ID3') === 0 || (u[0] == 0xFF && (u[1] & 0xE0) == 0xE0)) t = 'audio/mpeg';
+    else if (s.slice(4, 8) == 'ftyp') t = 'audio/mp4'; else if (s.indexOf('OggS') === 0) t = 'audio/ogg'; else if (s.indexOf('RIFF') === 0) t = 'audio/wav';
+    return t == b.type ? b : new Blob([b], {type:t});
+  }).catch(function(){ return b; });
+}
 function origBlob(k){
-  return ccGet('og_' + k.orig).then(function(b){
-    if (b && b.size) return b;
+  var sid = ogId(k);
+  return ccGet('og_' + sid).then(function(b){
+    if (b && b.size) return audFix(b);
     var parts = [], mime = 'audio/mpeg';
     function one(n, left){
-      return api({api:'src', id:k.orig, part:n}).catch(function(e){ if (left <= 0) throw e; return new Promise(function(r){ setTimeout(r, 2000); }).then(function(){ return one(n, left - 1); }); }).then(function(j){
+      return api({api:'src', id:sid, part:n}).catch(function(e){ if (left <= 0) throw e; return new Promise(function(r){ setTimeout(r, 2000); }).then(function(){ return one(n, left - 1); }); }).then(function(j){
         if (j.b64 === undefined) return j;
         var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
         parts[n] = a; if (/\.m4a$/i.test(j.name || '')) mime = 'audio/mp4'; else if (/\.flac$/i.test(j.name || '')) mime = 'audio/flac';
         if (n === 0 && j.parts > 1) { var rest = []; for (var q = 1; q < j.parts; q++) rest.push(one(q, 3)); return Promise.all(rest); }
       });
     }
-    return one(0, 3).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); try { PF.hasO[k.orig] = 1; } catch (x) {} return bl; });
+    return one(0, 3).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + sid, bl); try { PF.hasO[sid] = 1; } catch (x) {} return audFix(bl); });
   });
 }
 function lpGet(k){  // 원곡을 받고, 안 되면 반주로
@@ -607,27 +626,73 @@ function lpGet(k){  // 원곡을 받고, 안 되면 반주로
 }
 function lpLoad(){
   if (!LP.on) return; var k = LP.list[LP.pos]; if (!k) return lpStop();
-  var my = LP.pos; LP.st = '받는 중… (처음 듣는 노래는 잠깐 걸려요)'; lpShow();
+  var my = ++LP.seq; LP.cur = null; LP.st = '받는 중… (처음 듣는 노래는 잠깐 걸려요)'; lpShow(); lpLyLoad(k);
   var p = LP.pre[k.orig] || ((LP.next && LP.next.k === k) ? LP.next.p : lpGet(k)); LP.next = null; delete LP.pre[k.orig];
-  p.then(function(r){
-    if (!LP.on || LP.pos !== my) return;
-    if (LP.url) URL.revokeObjectURL(LP.url);
-    LP.url = URL.createObjectURL(r.b); LP.orig = r.orig; LP.el.src = LP.url;
-    LP.el.play().then(function(){ LP.st = ''; lpShow(); }).catch(function(){ LP.st = '▶ 재생 버튼을 눌러 주세요'; lpShow(); });
-    lpPre();   // 다음 3곡까지 차례로 미리 받기
-  }).catch(function(){ if (LP.on && LP.pos === my) { LP.st = '이 노래를 받지 못해서 넘어가요'; lpShow(); setTimeout(function(){ lpGo(1); }, 1500); } });
+  function go(r){ if (!LP.on || LP.seq !== my || LP.cur) return; clearTimeout(t1); lpSrc(r, k, my); lpPre(); }
+  // 미리 받기 줄이 막혀 있으면 8초 뒤 이 곡을 따로 바로 받음
+  var t1 = setTimeout(function(){ if (LP.on && LP.seq === my && !LP.cur) lpGet(k).then(go).catch(function(){}); }, 8000);
+  p.then(go).catch(function(){ if (LP.on && LP.seq === my && !LP.cur) { clearTimeout(t1); LP.st = '이 노래를 받지 못해서 넘어가요'; lpShow(); setTimeout(function(){ if (LP.seq === my) lpGo(1); }, 1500); } });
+}
+function lpSrc(r, k, my){   // 받은 파일을 틀고, 12초 안에 소리가 안 나면 반주로 바꾸거나 다음 곡으로
+  if (LP.url) URL.revokeObjectURL(LP.url);
+  LP.cur = r; LP.ok = 0; LP.url = URL.createObjectURL(r.b); LP.orig = r.orig; LP.el.src = LP.url; LP.blocked = false;
+  LP.el.play().catch(function(e){ if (LP.seq !== my) return; if (e && e.name == 'NotAllowedError') { LP.blocked = true; LP.st = '▶ 재생 버튼을 눌러 주세요'; lpShow(); } });
+  clearTimeout(LP.wd); LP.wd = setTimeout(function(){ if (LP.on && LP.seq === my && LP.ok !== my && !LP.blocked) lpBad('slow'); }, 12000);
+}
+function lpBad(why){   // 원곡이 안 나오면 반주로, 반주도 안 되면 다음 곡으로
+  var my = LP.seq, k = LP.list[LP.pos]; if (!k || LP.ok === my && why == 'slow') return;
+  if (LP.orig && LP.fb !== my) {
+    LP.fb = my; LP.st = '원곡이 안 나와서 반주로 바꿔요'; lpShow();
+    ccMr(k.mr).then(function(b){ if (LP.on && LP.seq === my) lpSrc({b:b, orig:false}, k, my); }).catch(function(){ if (LP.seq === my) lpGo(1); });
+  } else { LP.st = '이 노래가 안 나와서 넘어가요'; lpShow(); setTimeout(function(){ if (LP.seq === my) lpGo(1); }, 1200); }
+}
+/* 음악 듣는 동안 노래방처럼 가사 보여 주기 */
+function lpLyWant(){ try { return localStorage.getItem('lply') !== '0'; } catch (e) { return true; } }
+function lpLyToggle(){ var on = !lpLyWant(); try { localStorage.setItem('lply', on ? '1' : '0'); } catch (e) {} document.body.classList.toggle('lpLyOn', on); lpShow(); lpLyTick(); }
+function lyBuild(text, times, mel, orig){
+  var loc = lyLocal(orig);
+  if (!String(text || '').trim() && loc && loc.text) { text = loc.text; times = loc.times; }
+  else if (loc && loc.text == text && !times && loc.times) times = loc.times;
+  var lines = String(text || '').replace(/\r/g, '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x && !/^\[.*\]$/.test(x); });
+  var ly = {lines:lines, times:(times && times.length == lines.length) ? times : null, auto:false, on:null, ct:null};
+  if (!lines.length || !mel) return ly;
+  if (!ly.times) {
+    var r = null; try { r = alignLines(lines, mel); } catch (e) { r = null; }
+    if (r) { ly.times = r.map(function(x){ return x.t; }); ly.on = r.map(function(x){ return x.on; }); } else ly.times = autoTimes(lines.length, mel);
+    ly.auto = true;
+  } else { try { ly.on = lyOnsetsFor(ly.times, mel); } catch (e) { ly.on = null; } }
+  return ly;
+}
+function lpLyLoad(k){
+  LP.ly = null; var cur = $('lpCur'), nx = $('lpNext');
+  if (cur) { cur.dataset.li = ''; cur.style.color = 'var(--mut)'; cur.textContent = '가사를 불러오는 중…'; } if (nx) nx.textContent = '';
+  var lc = null; try { lc = JSON.parse(localStorage.getItem('lyc_' + k.orig) || 'null'); } catch (e) {}
+  var fresh = api({api:'lyr', id:k.orig}).then(function(j){ var nw = {lyr:j.lyr || '', times:j.times || null, saved:!!j.saved}; try { localStorage.setItem('lyc_' + k.orig, JSON.stringify(nw)); } catch (e) {} return nw; });
+  var mel = ccMel(k.mel).catch(function(){ return null; });
+  function use(d){ return mel.then(function(M){ if (LP.list[LP.pos] !== k) return; var ly = lyBuild(d ? d.lyr : '', d ? d.times : null, M, k.orig); LP.ly = ly; lyLoadCT(ly, k.orig); if (cur) cur.dataset.li = '-'; lpLyTick(); }); }
+  if (lc) { use(lc); fresh.then(function(nw){ if (JSON.stringify(nw) != JSON.stringify(lc)) use(nw); }).catch(function(){}); }
+  else fresh.then(use).catch(function(){ use(null); });
+}
+function lpLyTick(){
+  if (LP.lyRaf) return;
+  LP.lyRaf = requestAnimationFrame(function(){
+    LP.lyRaf = 0; if (!LP.on || !lpLyWant()) return;
+    var cur = $('lpCur'), nx = $('lpNext');
+    if (LP.ly) lyDraw(LP.el && LP.ok === LP.seq ? LP.el.currentTime : -1, LP.ly, cur, nx);
+    if (LP.el && !LP.el.paused) lpLyTick();
+  });
 }
 function lpGo(d){ if (!LP.on) return; var n = LP.pos + d; if (n >= LP.list.length) { if (d > 0) { LP.pos = 0; } else return; } else if (n < 0) return; else LP.pos = n; LP.el.pause(); lpLoad(); }
-function lpToggle(){ if (!LP.el) return; if (LP.el.paused) LP.el.play().catch(function(){}); else LP.el.pause(); lpShow(); }
+function lpToggle(){ if (!LP.el) return; if (LP.el.paused) { LP.blocked = false; LP.el.play().catch(function(){}); } else LP.el.pause(); lpShow(); lpLyTick(); }
 function lpShuf(){ LP.shuffle = !LP.shuffle; if (LP.shuffle) { lpShuffleList(); LP.next = null; LP.pre = {}; LP.chain = null; lpPre(); } lpShow(); }
-function lpStop(){ LP.on = false; LP.pre = {}; LP.chain = null; if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
-function lpSeek(v){ if (LP.el && LP.el.duration) LP.el.currentTime = LP.el.duration * v / 1000; }
+function lpStop(){ LP.on = false; LP.pre = {}; LP.chain = null; LP.seq++; clearTimeout(LP.wd); LP.ly = null; document.body.classList.remove('lpLyOn'); if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
+function lpSeek(v){ if (LP.el && LP.el.duration) { LP.el.currentTime = LP.el.duration * v / 1000; var c = $('lpCur'); if (c) c.dataset.li = '-'; lpLyTick(); } }
 function lpTick(){ var s = $('lpSeek'), t = $('lpTime'); if (!s || !LP.el || !LP.el.duration) return; s.value = Math.round(LP.el.currentTime / LP.el.duration * 1000); t.textContent = fmt(LP.el.currentTime) + ' / ' + fmt(LP.el.duration); }
 function lpShow(){
-  var b = $('lpBar'); if (!b || !LP.on) return; var k = LP.list[LP.pos] || {};
+  var b = $('lpCtl'); if (!b || !LP.on) return; var k = LP.list[LP.pos] || {};
   b.innerHTML = '<div class="row"><div class="now"><b>🎧 ' + esc(k.title || '') + '</b><small>' + esc(k.artist || '') + ' · ' + (LP.pos + 1) + '/' + LP.list.length + '곡' + (LP.label ? ' · ' + esc(LP.label) : '') + (LP.orig === false && !LP.st ? ' · 원곡이 없어 반주로 나와요' : '') + '</small>' + (LP.st ? '<div class="st">' + esc(LP.st) + '</div>' : '') + '</div>' +
     '<button class="lb" onclick="lpGo(-1)" title="이전 곡">⏮</button><button class="lb on" onclick="lpToggle()" title="재생/멈춤">' + (LP.el && !LP.el.paused ? '⏸' : '▶') + '</button><button class="lb" onclick="lpGo(1)" title="다음 곡">⏭</button>' +
-    '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
+    '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb' + (lpLyWant() ? ' on' : '') + '" onclick="lpLyToggle()" title="가사 보기/숨기기">📝</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
     '<div class="row"><input type="range" id="lpSeek" min="0" max="1000" value="0" oninput="lpSeek(this.value)" style="flex:1"><span class="st" id="lpTime"></span></div>';
   lpTick();
 }
@@ -642,7 +707,7 @@ function pfWake(on){   // 미리 받는 동안 화면이 꺼지지 않게 (다 �
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState == 'visible' && PF.busy && !pfOff()) pfWake(true); });
 function pfOff(){ try { return localStorage.getItem('pfoff') === '1'; } catch (e) { return false; } }
 function pfCount(){ var n = 0; LIST.forEach(function(k){ if (PF.have[k.mr]) n++; }); return n; }
-function pfCountO(){ var n = 0; LIST.forEach(function(k){ if (PF.hasO[k.orig]) n++; }); return n; }
+function pfCountO(){ var n = 0; LIST.forEach(function(k){ if (PF.hasO[ogId(k)]) n++; }); return n; }
 function pfShow(){
   var e = $('pfBox'); if (!e) return; var n = pfCount(), o = pfCountO(), t = LIST.length, all = n >= t && o + PF.failO >= t;
   var cnt = '반주 <b>' + n + '/' + t + '곡</b> · 원곡(가수 목소리) <b>' + o + '/' + t + '곡</b>';
@@ -668,14 +733,14 @@ function pfNext(){
   while (PF.i < LIST.length && PF.have[LIST[PF.i].mr]) PF.i++;
   var orig = PF.i >= LIST.length, k;
   if (orig) {   // 반주를 다 받았으면 원곡(가수 목소리)도 받기
-    while (PF.j < LIST.length && PF.hasO[LIST[PF.j].orig]) PF.j++;
+    while (PF.j < LIST.length && PF.hasO[ogId(LIST[PF.j])]) PF.j++;
     if (PF.j >= LIST.length) { if (--PF.w <= 0) { PF.busy = false; pfWake(false); } pfShow(); return; }
     k = LIST[PF.j]; PF.j++;
   } else { k = LIST[PF.i]; PF.i++; }
   var room = (navigator.storage && navigator.storage.estimate) ? navigator.storage.estimate().catch(function(){ return null; }) : Promise.resolve(null);
   room.then(function(est){
     if (est && est.quota && est.quota - est.usage < 300 * 1048576) { PF.why = '기기 저장 공간이 모자라서 더 받지 못했어요.'; if (--PF.w <= 0) { PF.busy = false; pfWake(false); } pfShow(); return; }
-    var job = orig ? origBlob(k).then(function(){ PF.hasO[k.orig] = 1; }, function(){ PF.failO++; })
+    var job = orig ? origBlob(k).then(function(){ PF.hasO[ogId(k)] = 1; }, function(){ PF.failO++; })
                    : ccMr(k.mr).then(function(){ PF.have[k.mr] = 1; return ccMel(k.mel).catch(function(){}); }, function(){ PF.fail++; });
     return job.then(function(){ pfShow(); setTimeout(pfNext, 500); });
   });
@@ -729,20 +794,7 @@ function kLoadOrig(k){
   if (ORIGCACHE[k.orig]) { K.origUrl = ORIGCACHE[k.orig]; return Promise.resolve(); }
   if (K.origLoading) return K.origLoading;
   $('kMsg').innerHTML = '원곡을 받는 중이에요. <b>지금 시작해도 돼요</b> — 먼저 반주가 나오다가 원곡이 다 받아지면 그 자리에서 원곡으로 바뀌어요. (이 노래 처음 한 번만)';
-  var parts = [], mime = 'audio/mpeg';
-  function one(n){
-    function tryApi(left){ return api({api:'src', id:k.orig, part:n}).catch(function(e){ if (left <= 0) throw e; return new Promise(function(r){ setTimeout(r, 2000); }).then(function(){ return tryApi(left - 1); }); }); }
-    return tryApi(3).then(function(j){
-      var bin = atob(j.b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x);
-      parts[n] = a; if (/\.m4a$/i.test(j.name || '')) mime = 'audio/mp4';
-      if (n === 0 && j.parts > 1) { var rest = []; for (var q = 1; q < j.parts; q++) rest.push(one(q)); return Promise.all(rest); }
-      return null;
-    });
-  }
-  K.origLoading = ccGet('og_' + k.orig).then(function(b){
-    if (b && b.size) return b;
-    return one(0).then(function(){ var bl = new Blob(parts, {type:mime}); ccPut('og_' + k.orig, bl); try { PF.hasO[k.orig] = 1; } catch (x) {} return bl; });
-  }).then(function(bl){
+  K.origLoading = origBlob(k).then(function(bl){
     ORIGCACHE[k.orig] = URL.createObjectURL(bl);
     if (K && K.k === k) { K.origUrl = ORIGCACHE[k.orig]; K.origLoading = null; kReady(); kSwap(); }
   }).catch(function(e){ if (K && K.k === k) { K.origLoading = null; if (!K.run) { K.mode = 'mr'; kModeBtns(); kReady(); } $('kMsg').innerHTML = '원곡을 받지 못해서 <b>반주로 바꿨어요</b>. 시작을 누르면 반주가 나와요. <small style="opacity:.7">(' + esc(e.message) + ')</small>'; } });
