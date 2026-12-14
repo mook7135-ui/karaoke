@@ -139,7 +139,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월13일 들은노래표시</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월15일 다시듣기</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -599,7 +599,7 @@ function lpPlay(idx, label){
   kStopAll(); mtStop(); LP.fromPick = false;
   LP.list = idx.map(function(i){ return LIST[i]; }); LP.label = label || ''; LP.pos = 0; LP.on = true; LP.next = null; LP.pre = {}; LP.chain = null;
   if (LP.shuffle) lpShuffleList();
-  if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = function(){ lpGo(1); }; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.getAttribute('src')) lpBad('err'); }; LP.el.onplaying = function(){ LP.ok = LP.seq; LP.st = ''; lpShow(); lpLyTick(); }; }
+  if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = lpEnded; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.getAttribute('src')) lpBad('err'); }; LP.el.onplaying = function(){ LP.ok = LP.seq; LP.st = ''; lpShow(); lpLyTick(); }; }
   try { LP.el.play().catch(function(){}); } catch (e) {}   // 누른 순간에 소리 권한 받기 (아이폰·아이패드)
   document.body.classList.add('lpOn'); document.body.classList.toggle('lpLyOn', lpLyWant()); $('lpBar').style.display = 'block'; lpLoad();
 }
@@ -693,6 +693,20 @@ function lpLyTick(){
     if (LP.el && !LP.el.paused) lpLyTick();
   });
 }
+function lpRep(){ try { return localStorage.getItem('lprep') || 'all'; } catch (e) { return 'all'; } }
+function lpRepCycle(){ var r = {all:'one', one:'off', off:'all'}[lpRep()]; try { localStorage.setItem('lprep', r); } catch (e) {} lpShow(); }
+function lpEnded(){   // 노래가 끝나면: 한 곡 반복 / 끝까지 듣고 멈춤 / 전체 반복
+  var r = lpRep();
+  if (r == 'one' || (r == 'all' && LP.list.length == 1)) { LP.el.currentTime = 0; LP.el.play().catch(function(){}); return; }
+  if (r == 'off' && LP.pos >= LP.list.length - 1) { LP.done = true; LP.st = '다 들었어요 — ⟲ 다시 듣기를 누르면 처음부터 다시 나와요'; lpShow(); return; }
+  lpGo(1);
+}
+function lpRestart(){   // 다시 듣기: 고른 노래(한 곡이든 여러 곡이든) 처음부터 다시
+  if (!LP.on || !LP.list.length) return; LP.done = false; LP.st = '';
+  LP.list.forEach(function(k){ lpPick(k, true); });
+  if (LP.pos === 0 && LP.cur && LP.ok === LP.seq) { lpSeek(0); LP.el.play().catch(function(){}); lpShow(); return; }
+  LP.pos = 0; LP.el.pause(); lpLoad();
+}
 function lpGo(d){
   if (!LP.on) return; var prev = LP.list[LP.pos], n = LP.pos + d;
   if (n >= LP.list.length) { if (d > 0) { LP.pos = 0; LP.list.forEach(function(k){ lpPick(k, true); }); } else return; }
@@ -700,7 +714,7 @@ function lpGo(d){
   else { LP.pos = n; if (d > 0) lpPick(prev, false); else lpPick(LP.list[LP.pos], true); }
   LP.el.pause(); lpLoad();
 }
-function lpToggle(){ if (!LP.el) return; if (LP.el.paused) { LP.blocked = false; LP.el.play().catch(function(){}); } else LP.el.pause(); lpShow(); lpLyTick(); }
+function lpToggle(){ if (!LP.el) return; if (LP.done) return lpRestart(); if (LP.el.paused) { LP.blocked = false; LP.el.play().catch(function(){}); } else LP.el.pause(); lpShow(); lpLyTick(); }
 function lpShuf(){ LP.shuffle = !LP.shuffle; if (LP.shuffle) { lpShuffleList(); LP.next = null; LP.pre = {}; LP.chain = null; lpPre(); } lpShow(); }
 function lpStop(){ LP.on = false; LP.fromPick = false; setTimeout(function(){ lpMark(); pickShow(); }, 0); LP.pre = {}; LP.chain = null; LP.seq++; clearTimeout(LP.wd); LP.ly = null; document.body.classList.remove('lpLyOn'); if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
 function lpSeek(v){ if (LP.el && LP.el.duration) { LP.el.currentTime = LP.el.duration * v / 1000; var c = $('lpCur'); if (c) c.dataset.li = '-'; lpLyTick(); } }
@@ -709,7 +723,7 @@ function lpShow(){
   var b = $('lpCtl'); if (!b || !LP.on) return; var k = LP.list[LP.pos] || {};
   b.innerHTML = '<div class="row"><div class="now"><b>🎧 ' + esc(k.title || '') + '</b><small>' + esc(k.artist || '') + ' · ' + (LP.pos + 1) + '/' + LP.list.length + '곡' + (LP.label ? ' · ' + esc(LP.label) : '') + (LP.orig === false && !LP.st ? ' · 원곡이 없어 반주로 나와요' : '') + '</small>' + (LP.st ? '<div class="st">' + esc(LP.st) + '</div>' : '') + '</div>' +
     '<button class="lb" onclick="lpGo(-1)" title="이전 곡">⏮</button><button class="lb on" onclick="lpToggle()" title="재생/멈춤">' + (LP.el && !LP.el.paused ? '⏸' : '▶') + '</button><button class="lb" onclick="lpGo(1)" title="다음 곡">⏭</button>' +
-    '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb' + (lpLyWant() ? ' on' : '') + '" onclick="lpLyToggle()" title="가사 보기/숨기기">📝</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
+    '<button class="lb" onclick="lpRestart()" title="처음부터 다시 듣기" style="font-size:16px;font-weight:800">⟲ 다시 듣기</button>' + '<button class="lb' + (lpRep() != 'off' ? ' on' : '') + '" onclick="lpRepCycle()" title="반복" style="font-size:16px;font-weight:800">' + ({all:'🔁 전체 반복', one:'🔂 한 곡 반복', off:'➡ 반복 안 함'})[lpRep()] + '</button>' + '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb' + (lpLyWant() ? ' on' : '') + '" onclick="lpLyToggle()" title="가사 보기/숨기기">📝</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
     '<div class="row"><input type="range" id="lpSeek" min="0" max="1000" value="0" oninput="lpSeek(this.value)" style="flex:1"><span class="st" id="lpTime"></span></div>';
   lpTick();
 }
