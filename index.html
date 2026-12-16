@@ -135,11 +135,17 @@ body:not(.home) .ttSide{display:none !important}
 #ttSlot .ttSide{position:static;display:block;width:100%;transform:none}
 @media (min-width:1100px){ #ttSlot{display:block;flex:0 0 300px} }
 @media (min-width:1500px){ body.home .wrap{max-width:1560px} #ttSlot{flex:0 0 420px} }
+
+.vin{position:relative;display:flex}
+.vin input{flex:1;width:100%;padding-right:58px !important}
+.vmic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:rgba(217,181,109,.15);color:var(--gold2);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vmic.rec{background:var(--bad);border-color:var(--bad);color:#fff;animation:vpulse 1s ease-in-out infinite}
+@keyframes vpulse{50%{box-shadow:0 0 0 8px rgba(255,107,155,.25)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월15일 다시듣기</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월16일 말로찾기</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -221,8 +227,8 @@ function home(){
       h += '<div class="homeTop"><div class="panel" style="margin-bottom:16px"><b style="font-size:20px">🔍 노래 찾기</b><div class="note">칸을 하나만 채워도, 여러 개 같이 채워도 돼요. 쓰는 동안 바로 걸러져요.</div>' +
         '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
           '<input type="text" id="fN" placeholder="🔢 책 번호" inputmode="numeric" autocomplete="off" style="flex:0 1 150px;min-width:120px" oninput="songFilter(1)">' +
-          '<input type="text" id="fA" placeholder="👤 가수 이름" autocomplete="off" ' + fld + ' oninput="songFilter(1)">' +
-          '<input type="text" id="fT" placeholder="🎵 노래 제목" autocomplete="off" ' + fld + ' oninput="songFilter(1)">' +
+          '<div class="vin" ' + fld + '><input type="text" id="fA" placeholder="👤 가수 이름" autocomplete="off" oninput="songFilter(1)"><button type="button" class="vmic" onclick="voiceIn(\'fA\', this)" title="말로 입력">🎙</button></div>' +
+          '<div class="vin" ' + fld + '><input type="text" id="fT" placeholder="🎵 노래 제목" autocomplete="off" oninput="songFilter(1)"><button type="button" class="vmic" onclick="voiceIn(\'fT\', this)" title="말로 입력">🎙</button></div>' +
         '</div><div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">' +
           '<select id="fE" class="sel" ' + fld + ' onchange="songFilter(1)">' + eras.map(function(e){ return '<option value="' + e[0] + '">' + (e[0] ? '📅 ' : '📅 ') + e[1] + '</option>'; }).join('') + '</select>' +
           '<select id="fG" class="sel" ' + fld + ' onchange="songFilter(1)"><option value="-1">🎼 전체 장르</option>' + GEN.map(function(g, gi){ return gused[gi] ? '<option value="' + gi + '">🎼 ' + esc(g) + '</option>' : ''; }).join('') + '</select>' +
@@ -554,6 +560,24 @@ function ttTap(){   // 턴테이블을 누르면: 듣는 중이면 멈춤/다시
   if (LP.on && LP.el) return lpToggle();
   if ($('songGrid')) return lpPlayShown();
   document.body.classList.toggle('spin2');
+}
+
+/* ---------- 🎙 말로 찾기 (가수 이름·노래 제목) ---------- */
+var VREC = null;
+function voiceIn(id, btn){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, m = $('sMsg'), inp = $(id);
+  if (VREC) { try { VREC.stop(); } catch (e) {} return; }
+  if (!SR) { if (m) m.innerHTML = '이 브라우저는 말로 입력이 안 돼요. 칸을 누른 뒤 <b>키보드의 🎤 마이크 버튼</b>을 눌러 말해 주세요.'; if (inp) inp.focus(); return; }
+  var r = new SR(); r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  VREC = r; btn.classList.add('rec'); if (m) m.innerHTML = '🎙 듣고 있어요… ' + (id == 'fA' ? '<b>가수 이름</b>' : '<b>노래 제목</b>') + '을 말해 주세요';
+  r.onresult = function(e){
+    var t = ''; for (var i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
+    t = t.replace(/[.?!,。]+$/g, '').trim(); if (!t) return;
+    inp.value = t; songFilter(1);
+  };
+  r.onerror = function(e){ if (m) m.innerHTML = e.error == 'not-allowed' || e.error == 'service-not-allowed' ? '마이크 사용을 <b>허용</b>해야 말로 찾을 수 있어요.' : (e.error == 'no-speech' ? '말소리가 안 들렸어요. 🎙을 다시 눌러 말해 주세요.' : '말로 입력이 잘 안 됐어요 (' + esc(e.error) + '). 다시 눌러 주세요.'); };
+  r.onend = function(){ VREC = null; btn.classList.remove('rec'); if (inp.value) songFilter(1); };
+  try { r.start(); } catch (e) { VREC = null; btn.classList.remove('rec'); }
 }
 /* ---------- 🎧 음악 감상 (음악다방 모드) ---------- */
 var LP = {list:[], pos:0, el:null, url:null, on:false, shuffle:false, next:null, pre:{}, chain:null, seq:0, ok:0, ly:null};
