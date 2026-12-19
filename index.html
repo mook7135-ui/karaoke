@@ -129,6 +129,11 @@ body.spin .notes span,body.spin2 .notes span{position:absolute;left:50%;top:-40p
 body.has3d .tt3{display:block} body.has3d .ttSide .tt{display:none}
 
 .homeTop{display:flex;gap:24px;align-items:center}
+/* 찾기 칸 아래 버튼: 두 개씩 반반, 높이는 분위기 칸과 같게 */
+.sbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sbtns .btn.btn{height:48px;padding:0 4px;font-size:16px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:-.3px}
+.sbtns .sfull{grid-column:1 / -1}
+@media (min-width:700px){.sbtns{display:flex;flex-wrap:wrap}.sbtns .btn.btn{flex:1 1 auto;padding:0 16px}}
 .homeTop>.panel{flex:1;min-width:0}
 #ttSlot{display:none}
 body:not(.home) .ttSide{display:none !important}
@@ -145,7 +150,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월17일 최신가요추가</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월20일 버튼정리</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -237,9 +242,9 @@ function home(){
           '<select id="fE" class="sel" ' + fld + ' onchange="songFilter(1)">' + eras.map(function(e){ return '<option value="' + e[0] + '">' + (e[0] ? '📅 ' : '📅 ') + e[1] + '</option>'; }).join('') + '</select>' +
           '<select id="fG" class="sel" ' + fld + ' onchange="songFilter(1)"><option value="-1">🎼 전체 장르</option>' + GEN.map(function(g, gi){ return gused[gi] ? '<option value="' + gi + '">🎼 ' + esc(g) + '</option>' : ''; }).join('') + '</select>' +
           '<select id="fM" class="sel" ' + fld + ' onchange="songFilter(1)"><option value="-1">🌦 전체 분위기</option>' + MOODS.map(function(g, gi){ return (mused[gi] || 0) >= 3 ? '<option value="' + gi + '">🌦 ' + esc(MLAB[g] || g) + ' (' + mused[gi] + ')</option>' : ''; }).join('') + '</select>' +
-        '</div><div class="bar" style="justify-content:flex-start;margin-top:10px">' +
-          '<button class="btn gold big" onclick="songFilter()">🔍 찾기</button><button class="btn ghost big" onclick="songAll()">전체 보기</button>' +
-          '<button class="btn gold big" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost big" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn gold big" id="favBtn" onclick="songNew()">💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn gold big" onclick="songLatest()">🆕 최신가요(추가) (' + LIST.filter(isLatest).length + '곡)</button>' + '<button class="btn wine big" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
+        '</div><div class="sbtns">' +
+          '<button class="btn gold" onclick="songFilter()">🔍 찾기</button><button class="btn ghost" onclick="songAll()">전체 보기</button>' +
+          '<button class="btn gold" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn ghost" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn gold" id="favBtn" onclick="songNew()">💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn gold" onclick="songLatest()">🆕 최신가요 (' + LIST.filter(isLatest).length + '곡)</button>' + '<button class="btn wine sfull" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
         '</div><div class="msg" id="pickMsg" style="text-align:left"></div><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><div class="msg" id="pfBox" style="text-align:left;font-size:16px"></div></div><div id="ttSlot"></div></div>';
       h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">' + (isNew(k) ? '💖' : '🎵') + '</div><div class="nm">' + esc(k.title) + '</div><div class="ct"><b class="bno">' + bookNoS(k) + '</b> ' + esc(k.artist) + '</div></button>'; }).join('') + '</div>';
     }
@@ -604,7 +609,7 @@ function pickAll(){
 function pickToggle(){ PICK.on = !PICK.on; if (!PICK.on) { PICK.set = []; Array.prototype.forEach.call(document.querySelectorAll('#songGrid .card.pick'), function(c){ c.classList.remove('pick'); }); } pickShow(); }
 function pickShow(){
   var b = $('pickBtn'), m = $('pickMsg'); if (!b || !m) return;
-  b.textContent = PICK.on ? '✖ 고르기 끝내기' : '✅ 골라서 듣기'; b.className = 'btn big ' + (PICK.on ? 'wine' : 'ghost');
+  b.textContent = PICK.on ? '✖ 고르기 끝내기' : '✅ 골라서 듣기'; b.className = 'btn ' + (PICK.on ? 'wine' : 'ghost');
   m.innerHTML = PICK.on ? ('듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). <button class="btn gold" onclick="pickAll()">☑ 보이는 곡 전체 선택</button> ' + (LP.on && LP.fromPick ? '아직 안 들은 노래' : '고른 노래') + ' <b>' + PICK.set.length + '곡</b> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button> <button class="btn gold" onclick="favEdit(true)">💖 듣고싶은에 넣기</button> <button class="btn ghost" onclick="favEdit(false)">💔 듣고싶은에서 빼기</button>' : '')) : '';
 }
 function lpPlayShown(){
