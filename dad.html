@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7a1f3d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>아빠 노래방</title>
+<link rel="manifest" href="dad.webmanifest">
+<link rel="icon" href="dad_icon_192.png">
+<link rel="apple-touch-icon" href="dad_icon.png">
+<style>
+:root{--bg:#fbf4e6;--card:#fff;--wine:#7a1f3d;--wine2:#9e2b52;--gold:#c8961e;--ink:#2a1a12;--mut:#7a6a5a;--lybg:#1b1020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:22px}
+button{font-family:inherit;cursor:pointer;border:0}
+#top{background:linear-gradient(180deg,#9e2b52 0%,#7a1f3d 55%,#5c1430 100%);color:#fff;padding:14px 12px 16px;display:flex;align-items:center;justify-content:center;position:sticky;top:0;z-index:5;box-shadow:0 3px 10px rgba(0,0,0,.3);border-bottom:4px solid #e0b040;min-height:84px}
+#top h1{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:40px;font-weight:900;letter-spacing:2px;line-height:1.1}
+#top h1 .mic{font-size:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#top h1 .mic.r{transform:scaleX(-1)}
+#top h1 .tt{color:#ffeb3b;-webkit-text-stroke:2px #2a0010;paint-order:stroke fill;text-shadow:0 3px 0 #000,0 0 10px rgba(255,235,59,.6)}
+#back{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:#fff;color:var(--wine);font-size:21px;font-weight:900;padding:9px 12px;border-radius:14px;display:none}
+body.sub #top{justify-content:flex-end;padding-right:16px}
+body.sub #top h1{font-size:28px;gap:4px;letter-spacing:1px}
+body.sub #top h1 .mic{font-size:26px}
+main{padding:16px 14px 110px;max-width:760px;margin:0 auto}
+.big{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 16px;padding:22px 20px;border-radius:22px;font-size:30px;font-weight:900;color:#fff;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.big .ic{font-size:44px}
+.big small{display:block;font-size:19px;font-weight:500;opacity:.9;margin-top:4px}
+.b1{background:var(--wine)}.b2{background:#2e6b4f}.b3{background:#c2185b}.b4{background:#b5761a}
+.card{display:block;width:100%;background:var(--card);border-radius:18px;padding:18px 18px;margin:0 0 12px;text-align:left;border:3px solid #ead9bd;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.card b{display:block;font-size:30px;line-height:1.25}
+.card span{display:block;font-size:22px;color:var(--mut);margin-top:4px}
+.card .h{float:right;font-size:28px}
+.art{display:inline-block;width:calc(50% - 6px);margin:0 12px 12px 0;padding:20px 8px;border-radius:18px;background:#fff;border:3px solid #ead9bd;font-size:27px;font-weight:900;color:var(--ink)}
+.art:nth-child(2n){margin-right:0}
+.art small{display:block;font-size:18px;color:var(--mut);font-weight:500}
+.msg{font-size:24px;line-height:1.5;text-align:center;color:var(--mut);padding:24px 10px}
+#ly{background:var(--lybg);border-radius:22px;padding:22px 16px;min-height:210px;display:flex;flex-direction:column;justify-content:center;text-align:center;margin-bottom:16px}
+#lyCur{font-size:36px;font-weight:900;line-height:1.35;color:#fff;min-height:1.4em;word-break:keep-all}
+#lyCur .lc{color:rgba(255,255,255,.55)}#lyCur .lc.on{color:#ffd84a}
+#lyNext{font-size:26px;line-height:1.35;color:#b9a8c9;margin-top:16px;min-height:1.3em;word-break:keep-all}
+#songT{font-size:30px;font-weight:900;margin:2px 0 0}
+#songA{font-size:22px;color:var(--mut);margin:0 0 12px}
+#prog{height:14px;background:#e3d3b5;border-radius:7px;overflow:hidden;margin:4px 0 6px}
+#prog div{height:100%;width:0;background:var(--gold)}
+#tm{font-size:20px;color:var(--mut);text-align:right;margin-bottom:12px}
+.row{display:flex;gap:12px;margin-bottom:12px}
+.row button{flex:1;padding:20px 6px;border-radius:18px;font-size:27px;font-weight:900;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+#play{background:var(--wine);font-size:32px;padding:26px 6px}
+#voice{background:#2e6b4f}#voice.off{background:#7d8a83}
+#nextB{background:#b5761a}
+#favB{background:#fff;color:#c2185b;border:3px solid #c2185b}
+#favB.on{background:#c2185b;color:#fff}
+#wait{font-size:24px;color:var(--wine);text-align:center;font-weight:700;min-height:1.4em;margin-bottom:10px}
+#fs{position:fixed;left:12px;bottom:12px;width:58px;height:58px;border-radius:16px;background:rgba(122,31,61,.92);color:#fff;font-size:30px;z-index:9;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#ver{text-align:center;color:#b3a38c;font-size:15px;margin-top:20px}
+
+/* ---------- 첫 화면 (70~80년대 다방·카바레 분위기) ---------- */
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2a0d12;cursor:pointer;-webkit-user-select:none;user-select:none}
+#splash.hide{display:none}
+#sp-sun{position:absolute;left:50%;top:46%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(from 0deg,#e8761d 0deg 9deg,#f2b134 9deg 18deg,#c2410c 18deg 27deg,#7c2d12 27deg 36deg);opacity:.55;animation:spin 60s linear infinite}
+#sp-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(42,13,18,0) 25%,rgba(30,6,12,.75) 70%,rgba(20,4,8,.95) 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp-light{position:absolute;top:-10%;width:34vw;height:120%;transform-origin:50% 0;opacity:.28;filter:blur(6px);animation:sweep 5s ease-in-out infinite alternate}
+.sp-light.a{left:8%;background:linear-gradient(180deg,#ff4fa3,transparent 80%)}
+.sp-light.b{left:58%;background:linear-gradient(180deg,#4fd1ff,transparent 80%);animation-delay:-2.5s}
+@keyframes sweep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+#sp-ball{position:absolute;top:3%;left:50%;margin-left:-40px;font-size:80px;animation:ball 4s linear infinite;filter:drop-shadow(0 0 18px rgba(255,255,255,.7))}
+#sp-ball:before{content:"";position:absolute;left:50%;top:-60px;width:3px;height:60px;background:#bbb;margin-left:-1px}
+@keyframes ball{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+#sp-sign{position:relative;margin-top:40px;padding:26px 30px 24px;border-radius:26px;background:#0b0a1a;border:6px solid #ffd54a;box-shadow:0 0 0 4px #7a1f3d,0 0 40px rgba(255,80,160,.55),inset 0 0 30px rgba(255,80,160,.25);text-align:center}
+#sp-sign .bulbs{position:absolute;inset:-14px;border-radius:34px;pointer-events:none}
+#sp-sign .bulbs i{position:absolute;width:12px;height:12px;border-radius:50%;background:#ffe27a;box-shadow:0 0 10px #ffd23f;animation:blink 1s steps(1) infinite}
+#sp-sign .bulbs i:nth-child(2n){animation-delay:-.5s}
+@keyframes blink{0%{opacity:1}50%{opacity:.25}}
+#sp-t1{font-size:22vw;line-height:1.05;font-weight:900;color:#fff;letter-spacing:4px;text-shadow:0 0 6px #fff,0 0 14px #4fc3ff,0 0 28px #4fc3ff,0 0 50px #1f8fff;animation:neon 3.2s infinite}
+#sp-t2{position:relative;font-size:16vw;line-height:1.1;font-weight:900;color:#ffeb3b;-webkit-text-stroke:3px #1a0010;paint-order:stroke fill;text-shadow:0 5px 0 #000,0 0 18px #ffee58,0 0 36px #ffd600;margin-top:6px;animation:flash 1.2s steps(1) infinite,bounce 1.1s ease-in-out infinite}
+@keyframes flash{0%{color:#ffeb3b}50%{color:#ffffff}}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.spk{position:absolute;font-size:30px;-webkit-text-fill-color:initial;animation:twinkle 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
+@media(min-width:500px){#sp-t1{font-size:100px}#sp-t2{font-size:76px}}
+@keyframes neon{0%,18%,22%,60%,100%{opacity:1}20%{opacity:.55}62%{opacity:.75}}
+#sp-mics{font-size:44px;margin-bottom:6px;letter-spacing:40px}
+#sp-row{position:relative;margin-top:26px;display:flex;align-items:center;gap:18px;font-size:54px}
+#sp-tt{position:relative;width:150px;height:150px;border-radius:18px;background:linear-gradient(160deg,#8b5a2b,#5a3417);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 0 0 4px #c8954a;display:flex;align-items:center;justify-content:center}
+#sp-lp{position:relative;width:128px;height:128px;border-radius:50%;background:#111;box-shadow:0 0 0 3px #fff,0 0 0 5px #000;animation:spin 1.8s linear infinite}
+#sp-lbl{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#e53935;box-shadow:0 0 0 3px #ffeb3b;display:flex;align-items:center;justify-content:center}
+#sp-lbl b{font-size:22px;font-weight:900;color:#fff;letter-spacing:1px}
+#sp-lp .mark{position:absolute;left:50%;top:6px;width:4px;height:22px;margin-left:-2px;background:#ffeb3b;border-radius:2px}
+#sp-arm{position:absolute;left:0;top:0;width:150px;height:150px;pointer-events:none;transform-origin:136px 20px;animation:arm 3s ease-in-out infinite alternate;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.55))}
+@keyframes arm{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+#sp-glare{position:absolute;left:11px;top:11px;width:128px;height:128px;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 30deg,rgba(255,255,255,.28) 45deg,transparent 60deg 200deg,rgba(255,255,255,.2) 225deg,transparent 240deg);pointer-events:none}
+.dance{display:inline-block;animation:dance .9s ease-in-out infinite alternate}
+.dance.r{animation-delay:-.45s}
+@keyframes dance{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-14px) rotate(8deg)}}
+.note{position:absolute;bottom:-60px;font-size:40px;animation:float 7s linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.95}90%{opacity:.9}100%{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+#sp-go{position:relative;margin-top:34px;font-size:30px;font-weight:900;color:#2a0d12;background:linear-gradient(180deg,#fff3b0,#f6c343);padding:16px 34px;border-radius:40px;box-shadow:0 6px 0 #a8701a,0 0 24px rgba(255,210,80,.6);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#sp-ver{position:absolute;bottom:14px;font-size:15px;color:rgba(255,230,200,.55)}
+#cacheBox{background:#fff;border:3px solid #ead9bd;border-radius:18px;padding:16px 16px 14px;margin:4px 0 10px;font-size:22px;line-height:1.5}
+#cacheBox b{color:#7a1f3d}
+#cacheBox .ok{color:#2e6b4f;font-weight:900}
+#pfBtn{display:block;width:100%;margin-top:12px;padding:16px 8px;border-radius:16px;background:#2e6b4f;color:#fff;font-size:23px;font-weight:900}
+#pfBtn.run{background:#7d8a83}
+#lyPanel{display:none;background:#fff;border:3px dashed #c8961e;border-radius:18px;padding:16px;margin:6px 0 14px;font-size:20px}
+body.pc #lyPanel.need{display:block}
+#lyPanel h3{margin:0 0 8px;color:#7a1f3d;font-size:24px}
+#lyPanel button{padding:12px 16px;border-radius:12px;font-size:20px;font-weight:900;color:#fff;margin:4px 6px 4px 0}
+#lyPanel textarea{width:100%;height:220px;font-size:18px;border:2px solid #ead9bd;border-radius:10px;padding:10px;margin-top:8px;font-family:inherit}
+#lyMsg{color:#2e6b4f;font-weight:700;margin-top:6px}
+.nolyr{display:none;font-size:18px;color:#c2185b;font-weight:900;margin-left:8px}
+body.pc .nolyr{display:inline}
+</style>
+</head>
+<body>
+<div id="splash" onclick="enter()">
+<div id="sp-sun"></div><div class="sp-light a"></div><div class="sp-light b"></div><div id="sp-vig"></div>
+<div id="sp-ball">🪩</div>
+<span class="note" style="left:6%;animation-delay:0s">🎵</span><span class="note" style="left:22%;animation-delay:-2.3s">🎶</span><span class="note" style="left:78%;animation-delay:-4.1s">🎵</span><span class="note" style="left:90%;animation-delay:-1.2s">🎶</span><span class="note" style="left:50%;animation-delay:-5.6s">🌹</span>
+<div id="sp-sign"><div class="bulbs" id="sp-bulbs"></div><div id="sp-mics">🎤🎤</div><div id="sp-t1">아빠</div><div style="position:relative"><div id="sp-t2">노래방</div><span class="spk" style="left:-14px;top:-6px">✨</span><span class="spk" style="right:-16px;top:4px;animation-delay:-.5s">✨</span><span class="spk" style="left:44%;bottom:-34px;animation-delay:-1s">⭐</span></div></div>
+<div id="sp-row"><span class="dance">💃</span><div id="sp-tt"><div id="sp-lp"><svg viewBox="0 0 128 128" width="128" height="128" style="position:absolute;left:0;top:0"><circle cx="64" cy="64" r="59" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.95"/><circle cx="64" cy="64" r="52" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/><circle cx="64" cy="64" r="45" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/><circle cx="64" cy="64" r="38" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/><circle cx="64" cy="64" r="31" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.95"/></svg><div class="mark"></div></div><div class="lbl" id="sp-lbl"><b>LP</b></div><div id="sp-glare"></div><svg id="sp-arm" viewBox="0 0 150 150">
+<defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9c9c9"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient></defs>
+<rect x="139" y="56" width="7" height="22" rx="2" fill="#444"/><rect x="138" y="54" width="9" height="5" rx="2" fill="#bbb"/>
+<g transform="rotate(-20 136 20)"><rect x="131" y="-6" width="10" height="16" rx="3" fill="#333" stroke="#111"/></g>
+<circle cx="136" cy="20" r="15" fill="#d9d9d9" stroke="#666" stroke-width="2"/><circle cx="136" cy="20" r="8" fill="#9a9a9a" stroke="#555"/><circle cx="136" cy="20" r="3" fill="#333"/>
+<path d="M136 20 L129 58 Q125 78 113 92" fill="none" stroke="#666" stroke-width="7" stroke-linecap="round"/>
+<path d="M136 20 L129 58 Q125 78 113 92" fill="none" stroke="url(#ag)" stroke-width="4.5" stroke-linecap="round"/>
+<g transform="rotate(32 108 100)">
+<rect x="99" y="88" width="20" height="26" rx="2" fill="#2b2b2b" stroke="#000"/>
+<rect x="100" y="89" width="18" height="7" rx="1" fill="#e6e6e6"/>
+<rect x="102" y="98" width="14" height="12" fill="#c62828"/>
+<rect x="117" y="90" width="9" height="3" rx="1.5" fill="#cfcfcf"/>
+<polygon points="107,114 111,114 109,121" fill="#ffd54a"/>
+</g>
+</svg></div><span class="dance r">🕺</span></div>
+<div id="sp-go">▶ 눌러서 시작</div>
+<div id="sp-ver"></div>
+</div>
+<div id="top"><button id="back" onclick="goBack()">◀ 뒤로</button><h1><span class="mic">🎤</span><span class="tt">아빠 노래방</span><span class="mic r">🎤</span></h1></div>
+<main id="main"></main>
+<button id="fs" onclick="fsToggle()" title="전체화면">⛶</button>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
+var VER = '12월20일 10판';
+/* 엄마 노래방 곡 (원곡 파일 ID) — m: 어머니가 고르신 곡, r: 아들 추천 곡 */
+var MOM = {
+m:["1CING1xuLxltXBAbgd_AfaFpp7IXGyZJb","1gPO7rw4GbtoQgLj9CAg2PJmNzvMXJcVv","1FX2w4SZ_ULV5Qs49byyMrCpoVGeQrHrn","1Pk6beSRmECpJi1UXNgiU1oSRkqeHyjXB","13G8xBKJXJpUmlb2Fyx0WjAeTBxubUX8S","1p3ZeswxZmSycXBgJ-4axXNs8aPgCOMvr","15huYMTXt3au_qJx5GCDXA5mSz-Mnyd9P","12kWXtjdEvx6D3mcSpPqGYCpr3DOCmBNe","1c2qAlQFCOkjXK34AwXGi4xCLcftj965e","1jwgcadOrO43tosP31s1xDJ-hWf-evOWo","102odgTAJprlDgQ4hA0sOE7kwU4mQaDIO","1yr6bwwaJIIOHXfh13PwTmZh-2c9-Z_tP","1R1qgc2wWM_ivg1_L1qvP1w9mrXuIQLGz","1axPiVwnw04st-RlWiuY8LTux_4RkCTCa","1z5VGy6C9TgBDwAFB08bclqkR_e0i0Fy6","1MHRpiAG3KWmBoc-OwqNB3jnZlF4VOdw7","1JqY4A6WD9v_jtYhqQ-8tB-uH6_Jjnq-y","1mOWDfke61UXgzzHtDAlsvaWohr54uxUe","1cMw4lf2GXwvNpYZcrBw4sCKPQMJ3NeYS","1toWITaALdwLea8YLr9k5n3zafk7Vbopj"],
+r:["1LgsJTKqqYNsW6rpSYYdvvNRVAQCLRYRC","1PEcGCotqo-irPoF1MElKCp7uG3_-xKYS","1jCbd7qhyV0QbuHtIjk6GxT7-V5JIS2yo","1cORjH0Zz6n3ZoDv4mwbrQ7KUBfhfLYmY","1GibBgG14eoLgG2A1MLs_AUT9AbNXRzpF","1MlechUsmY-Ymxd02aNK9prAGdq4YcO0X","1VBhYjtKRwCi3unb2GQYFDP2yqFdxz-mg","1XKP65aIMjIG_3An5CWRCZCQXZtluYPSF","11DGYTzF5Fym_XaNeCZQ0TepNPAq-qAob","1f6VfYse2O5vI2YEcIQ0MdBd1XfLfjvq7","1_eINyH3HvJ7UI_ib90jfB4UyeKeNZoAR","1HQFzydQuArKtkE6HN321E7_OcwleCAoP","1Njfk9Q-2PIW7K2P7i_9ZPa512CwF2q47","1FAHY1Yl52moDbF9xAupAt3PY8h7Wrn_v","1Unnjh36z3I1dAXze-l7REZMFTJzWnEWk","1gMKVpMdt8Jq1f_aGnVcldiRftCi9H7L8","1LxHmhycqueZyMt8sW9DgIvM7mZ2islsr","1KllyosM4C3Se__QCBQeytSPwYfxKZDQi","17YxgaIBlkkSPdQ9RY5Mo__IAPqwuvlGi","1NJr4UZrIynslA7kgKDFwNiekD5dJ0OOn","1-uE69MKzdHCXo-HGZ7sdlG1hcGEX36W2","1FYvFh1dWhUWGNNE1TaRGCbTkxdumy-Ae","1FkWRR8cJFr_1ny4uZh4LHDZodALSln7s","1zV6qCqCwg4it51174hpLkkGEjszbXRXG","1G2KP_6se0aS9DETPNeTBjQ9sA-eF5xTl","1vCPFpd0KgTtpECRTYd4z04ftxwbtD7LB","1uilyCwHh0J8zo9_qc3DMJdVr3RCK2MHZ","14JDSfukcTISl--cB1PZ0tR72xALU_0Eq","1sUoiEsVBUNl-nxEuT8uF1hbXiPyiJIjb","1aZdSfuSC-mIZEQxGsD9gJ-wRrTsDmwsD","1XdSMm0_KR8ALR1tXtHeqthLxC69DWHOn","155DmKfHJClCoeGtqsGy0axwui85JXkll"]
+};
+/* 아직 파일이 없어 나중에 넣을 곡 — 노래방에 들어오면 가수·제목으로 자동으로 나타남 */
+var MOMNAME = {
+m:["이찬원|시절인연","배철수|외로운술잔","주현미|이태원연가","임영웅|어느날문득","진미령|미운사랑","임영웅|미운사랑","윤수일|꽃길","정훈희|꽃길"],
+r:["나훈아|테스형","나훈아|홍시","송가인|꽃이아니면어떤가","전유진|가요가요","이찬원|편의점","진성|안동역에서","진성|보릿고개","오승근|내나이가어때서","김연자|아모르파티","설운도|다함께차차차","금잔디|오라버니","장윤정|초혼","남진|가슴아프게","남진|빈잔","남진|미워도다시한번","남진|그대여변치마오","나훈아|사랑","나훈아|갈무리","나훈아|잡초","나훈아|고향역","나훈아|영영","이미자|동백아가씨","이미자|섬마을선생님","이미자|여자의일생","현철|싫다싫어","태진아|옥경이","태진아|동반자","송대관|차표한장","송대관|유행가","설운도|잃어버린30년","설운도|누이","김연자|수은등","조용필|창밖의여자","심수봉|백만송이장미","심수봉|사랑밖엔난몰라","심수봉|남자는배여자는항구","문주란|동숙의노래","김수희|너무합니다","최진희|꼬마인형","하춘화|잘했군잘했어","하춘화|영암아리랑","박상철|황진이","장윤정|짠짜라","박현빈|곤드레만드레","박현빈|샤방샤방","현숙|정말로","강진|땡벌","이자연|찰랑찰랑","조항조|남자라는이유로","최희준|하숙생","현인|신라의달밤","남인수|이별의부산정거장","고복수|타향살이","손인호|비내리는호남선","이난영|목포의눈물","명국환|아리조나카우보이","김정구|눈물젖은두만강","한혜진|갈색추억","진미령|하얀민들레","김혜연|서울대전대구부산","오승근|장미꽃한송이","송대관|정때문에","나훈아|18세순이","이미자|열아홉순정","정훈희|꽃길","심수봉|미워요","임영웅|바램","임영웅|보라빛엽서","영탁|막걸리한잔","이찬원|진또배기","김호중|태클을걸지마","임영웅|두주먹","임영웅|어느60대노부부이야기","정동원|여백","장민호|상사화","김희재|나는남자다","임영웅|일편단심민들레야","이찬원|울긴왜울어","김호중|짝사랑","영탁|추억으로가는당신","임영웅|배신자","영탁|사내","영탁|내삶의이유있음은","이찬원|18세순이","이찬원|잃어버린30년","김호중|고맙소","김호중|천상재회","김호중|무정부르스","정동원|보릿고개","정동원|누가울어","정동원|사랑은눈물의씨앗","정동원|청춘","장민호|남자라는이유로","장민호|봄날은간다","김희재|꽃을든남자","김호중|희망가","김호중|백세인생","김경민외6명|보약같은친구","임영웅|십분내로","영탁|뿐이고","영탁|또만났네요","임영웅|울면서후회하네","류지광|돌아가는삼각지","송가인|진정인가요","송가인|한많은대동강","송가인|단장의미아리고개","송가인|용두산엘레지","송가인|무명배우","정다경|사랑의신호등","숙행|날보러와요","홍자|상사화","김소유|십분내로","숙행|미워도다시한번","홍자|콩깍지","홍자|비나리","정미애|장녹수","송가인|영동부르스","홍자|열애","정다경|약손","홍자|사랑참","장하온|커피한잔"]
+};
+function nz(s){ return String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^0-9a-z가-힣]/g, ''); }
+function nameGroup(k){ var t = nz(k.title), a = nz(k.artist), g = ''; ['m','r'].forEach(function(x){ if (g) return; MOMNAME[x].forEach(function(p){ var q = p.split('|'); if (!g && t == q[1] && a.indexOf(q[0]) >= 0) g = x; }); }); return g; }
+var ISPC = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+try { if (ISPC) document.documentElement.className += ' '; } catch (e) {}
+var KEY = '';
+try { var mk = location.hash.match(/k=([A-Za-z0-9]+)/); if (mk) { localStorage.setItem('kk', mk[1]); history.replaceState(null, '', location.pathname); } KEY = localStorage.getItem('kk') || ''; } catch (e) { var m2 = location.hash.match(/k=([A-Za-z0-9]+)/); if (m2) KEY = m2[1]; }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+function api(p){
+  var q = Object.keys(p).map(function(k){ return k + '=' + encodeURIComponent(p[k]); }).join('&');
+  return fetch(API + '?' + q + '&k=' + encodeURIComponent(KEY)).then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.err || 'fail'); return j; });
+}
+function retry(f, n){ return f().catch(function(e){ if (n <= 0) throw e; return new Promise(function(r){ setTimeout(r, 2500); }).then(function(){ return retry(f, n - 1); }); }); }
+function fsToggle(){ try { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); else (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+
+/* ---------- 기기 보관함 (한 번 받은 노래는 다음부터 바로) ---------- */
+var CC = null;
+function ccOpen(){ if (!window.caches) return Promise.resolve(null); return CC || (CC = caches.open('kara-files-v1').catch(function(){ return null; })); }
+function ccGet(k){ return ccOpen().then(function(c){ return c ? c.match('/kc/' + encodeURIComponent(k)).then(function(r){ return r ? r.blob() : null; }) : null; }).catch(function(){ return null; }); }
+function ccPut(k, b){ ccOpen().then(function(c){ if (c) return c.put('/kc/' + encodeURIComponent(k), new Response(b)); }).catch(function(){}); }
+function b64Blob(b64, mime){ var bin = atob(b64), a = new Uint8Array(bin.length); for (var x = 0; x < bin.length; x++) a[x] = bin.charCodeAt(x); return new Blob([a], {type:mime}); }
+function audFix(b){
+  return b.slice(0, 12).arrayBuffer().then(function(ab){
+    var u = new Uint8Array(ab), s = String.fromCharCode.apply(null, u), t = b.type || 'audio/mpeg';
+    if (s.indexOf('fLaC') === 0) t = 'audio/flac'; else if (s.indexOf('ID3') === 0 || (u[0] == 0xFF && (u[1] & 0xE0) == 0xE0)) t = 'audio/mpeg';
+    else if (s.slice(4, 8) == 'ftyp') t = 'audio/mp4'; else if (s.indexOf('OggS') === 0) t = 'audio/ogg';
+    return t == b.type ? b : new Blob([b], {type:t});
+  }).catch(function(){ return b; });
+}
+function getMel(id){ return ccGet('mel_' + id).then(function(b){ if (b) return b.text().then(JSON.parse); return retry(function(){ return api({api:'mel', id:id}); }, 3).then(function(j){ ccPut('mel_' + id, new Blob([JSON.stringify(j.mel)], {type:'application/json'})); return j.mel; }); }); }
+function getMr(id){ return ccGet('mr_' + id).then(function(b){ if (b && b.size) return b; return retry(function(){ return api({api:'mr', id:id}); }, 3).then(function(j){ var bl = b64Blob(j.b64, j.mime || 'audio/mpeg'); ccPut('mr_' + id, bl); return bl; }); }); }
+function getOrig(id){
+  return ccGet('og_' + id).then(function(b){
+    if (b && b.size) return audFix(b);
+    var parts = [];
+    function one(n){ return retry(function(){ return api({api:'src', id:id, part:n}); }, 3).then(function(j){
+      parts[n] = b64Blob(j.b64, 'application/octet-stream');
+      if (n === 0 && j.parts > 1) { var rest = []; for (var q = 1; q < j.parts; q++) rest.push(one(q)); return Promise.all(rest); }
+    }); }
+    return one(0).then(function(){ var bl = new Blob(parts, {type:'audio/mpeg'}); return audFix(bl).then(function(f){ ccPut('og_' + id, f); return f; }); });
+  });
+}
+function getLyr(id){ return retry(function(){ return api({api:'lyr', id:id}); }, 2).catch(function(){ return {lyr:'', times:null}; }); }
+var CTALL = null;
+function getCT(){ return CTALL || (CTALL = fetch('ct_all.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })); }
+
+/* ---------- 좋아하는 노래 (이 휴대폰에 보관. 처음에는 어머니가 고르신 곡) ---------- */
+function favs(){ try { var v = JSON.parse(localStorage.getItem('dadfav') || 'null'); if (Array.isArray(v)) return v; } catch (e) {} return []; }
+function favSet(v){ try { localStorage.setItem('dadfav', JSON.stringify(v)); } catch (e) {} }
+function isFav(o){ return favs().indexOf(o) >= 0; }
+
+/* ---------- 목록 ---------- */
+var SONGS = [], BYID = {}, VIEW = [];
+function loadList(){
+  return ccGet('momlist').then(function(b){ return b ? b.text().then(JSON.parse) : null; }).then(function(old){
+    var fresh = retry(function(){ return api({api:'list'}); }, 2).then(function(j){
+      var want = {}; MOM.m.forEach(function(o){ want[o] = 'm'; }); MOM.r.forEach(function(o){ want[o] = want[o] || 'r'; });
+      var L = j.list.filter(function(k){ return want[k.orig] || nameGroup(k); }).map(function(k){ k.g = want[k.orig] || nameGroup(k); return k; });
+      ccPut('momlist', new Blob([JSON.stringify(L)], {type:'application/json'})); return L;
+    });
+    if (old && old.length) { fresh.then(setSongs).catch(function(){}); return old; }
+    return fresh;
+  }).then(setSongs);
+}
+function setSongs(L){
+  SONGS = L.slice().sort(function(a, b){ return a.title.localeCompare(b.title, 'ko'); });
+  BYID = {}; SONGS.forEach(function(k){ BYID[k.orig] = k; });
+}
+function show(html, back){ stopAll(); $('main').innerHTML = html; $('back').style.display = back ? 'block' : 'none'; document.body.classList.toggle('sub', !!back); window.scrollTo(0, 0); }
+var STACK = [];
+function go(fn){ STACK.push(fn); fn(); }
+function goBack(){ STACK.pop(); var f = STACK[STACK.length - 1] || home; f(); }
+
+function home(){
+  STACK = [home];
+  if (!KEY) { show('<div class="msg">🔑 열쇠가 없어요.<br>아드님께 <b>아빠 노래방 주소</b>를 다시 받아 주세요.</div>'); return; }
+  show(
+    '<button class="big b1" onclick="go(listAll)"><span class="ic">🎵</span><span>노래 고르기<small>제목 보고 골라요</small></span></button>' +
+    '<button class="big b2" onclick="go(artists)"><span class="ic">👤</span><span>가수로 고르기<small>나훈아, 주현미…</small></span></button>' +
+    '<button class="big b3" onclick="go(listFav)"><span class="ic">💖</span><span>좋아하는 노래<small>아빠가 고른 노래</small></span></button>' +
+    '<button class="big b4" onclick="playAll()"><span class="ic">▶</span><span>노래 계속 틀어 주기<small>가수 노래를 쭉 들어요</small></span></button>' +
+    '<div id="cacheBox">받은 노래를 세는 중…</div>' +
+    '<div id="ver">아빠 노래방 · ' + VER + ' · 노래 ' + SONGS.length + '곡</div>');
+  cacheShow();
+}
+/* ---------- 이 폰에 받은 노래 (반주·가수 목소리) ---------- */
+var PFRUN = false;
+function cacheKeys(){ return ccOpen().then(function(c){ return c ? c.keys() : []; }).then(function(ks){ var h = {}; ks.forEach(function(r){ h[decodeURIComponent(r.url.split('/kc/')[1] || '')] = 1; }); return h; }).catch(function(){ return {}; }); }
+function cacheShow(msg){
+  return cacheKeys().then(function(h){
+    var b = $('cacheBox'); if (!b) return;
+    var n = SONGS.length, m = 0, o = 0, both = 0;
+    SONGS.forEach(function(k){ var a = h['mr_' + k.mr], g = h['og_' + k.orig]; if (a) m++; if (g) o++; if (a && g) both++; });
+    var done = n && both == n;
+    b.innerHTML = (ISPC ? '💻 <b>이 컴퓨터에 받은 노래</b>' : '📱 <b>이 폰에 받은 노래</b>') + ' (전체 ' + n + '곡)<br>' +
+      '🎤 반주 <b>' + m + '</b> / ' + n + '곡 &nbsp;·&nbsp; 🎧 가수 목소리 <b>' + o + '</b> / ' + n + '곡<br>' +
+      (done ? '<span class="ok">✅ 모두 받았어요. 인터넷이 약해도 바로 나와요</span>' : (msg || '<span style="color:#7a6a5a">와이파이에서 아래 버튼을 누르면 한 번에 받아요</span>')) +
+      (done ? '' : '<button id="pfBtn" onclick="prefetchAll()"' + (PFRUN ? ' class="run"' : '') + '>' + (PFRUN ? '⏳ 받는 중이에요…' : (ISPC ? '📥 모든 노래 이 컴퓨터에 받기' : '📥 모든 노래 이 폰에 받기')) + '</button>');
+  });
+}
+function prefetchAll(){
+  if (PFRUN) return; PFRUN = true;
+  var L = SONGS.slice(), i = 0;
+  function next(){
+    if (i >= L.length) { PFRUN = false; cacheShow(); return; }
+    var k = L[i++];
+    cacheShow('<span style="color:#7a1f3d;font-weight:700">받는 중 ' + i + ' / ' + L.length + '곡 — ' + esc(k.title) + '</span>');
+    getMr(k.mr).catch(function(){}).then(function(){ return getMel(k.mel).catch(function(){}); }).then(function(){ return getOrig(k.orig).catch(function(){}); }).then(next);
+  }
+  next();
+}
+function cards(L, title){
+  VIEW = L;
+  if (!L.length) return '<div class="msg">' + (title || '노래가 아직 없어요') + '</div>';
+  return L.map(function(k, i){ return '<button class="card" data-o="' + k.orig + '" onclick="openSong(' + i + ')">' + (isFav(k.orig) ? '<span class="h">💖</span>' : '') + '<b>' + esc(k.title) + '</b><span class="ar">' + esc(k.artist) + '</span></button>'; }).join('');
+}
+function listAll(){ show(cards(SONGS), true); markNoLyr(); }
+function listFav(){ var f = favs(); show(cards(SONGS.filter(function(k){ return f.indexOf(k.orig) >= 0; }), '💖 좋아하는 노래가 아직 없어요.<br>노래 화면에서 <b>💖 좋아요</b>를 누르면 여기에 모여요.'), true); markNoLyr(); }
+function artists(){
+  var c = {}; SONGS.forEach(function(k){ c[k.artist] = (c[k.artist] || 0) + 1; });
+  var A = Object.keys(c).sort(function(a, b){ return a.localeCompare(b, 'ko'); });
+  show(A.map(function(a){ return '<button class="art" onclick="go(function(){ listArtist(\'' + esc(a).replace(/\\/g, '') + '\'); })">' + esc(a) + '<small>' + c[a] + '곡</small></button>'; }).join(''), true);
+}
+function listArtist(a){ show(cards(SONGS.filter(function(k){ return k.artist == a; })), true); markNoLyr(); }
+
+/* ---------- 노래 화면 ---------- */
+var AU = new Audio(), S = null, TICK = null, AUTO = false;
+AU.preload = 'auto';
+function voiceOn(){ try { return localStorage.getItem('dadvoice') === '1'; } catch (e) { return false; } }
+function stopAll(){ try { AU.pause(); } catch (e) {} if (TICK) { clearInterval(TICK); TICK = null; } S = null; }
+function playAll(){
+  var L = SONGS.slice(); for (var i = L.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; }
+  if (!L.length) return;
+  try { localStorage.setItem('dadvoice', '1'); } catch (e) {}
+  VIEW = L; AUTO = true; go(function(){ songScreen(0); });
+}
+function openSong(i){ AUTO = false; go(function(){ songScreen(i); }); }
+function songScreen(i){
+  var k = VIEW[i]; if (!k) return home();
+  show('<div id="songT">' + esc(k.title) + '</div><div id="songA">' + esc(k.artist) + '</div>' +
+    '<div id="ly"><div id="lyCur">♪</div><div id="lyNext"></div></div>' +
+    '<div id="wait">노래를 불러오는 중이에요… 잠깐만요</div>' +
+    '<div id="prog"><div></div></div><div id="tm">0:00</div>' +
+    '<div class="row"><button id="play" onclick="playTap()">▶ 노래 시작</button></div>' +
+    '<div class="row"><button id="voice" onclick="voiceTap()"></button><button id="nextB" onclick="nextSong()">⏭ 다음 노래</button></div>' +
+    '<div class="row"><button id="favB" onclick="favTap()"></button></div>' +
+    '<div id="lyPanel"><h3>📝 가사 넣기 (PC에서만 보여요)</h3>' +
+    '<button style="background:#03c75a" onclick="lyFind()">① 네이버에서 이 노래 가사 찾기</button>' +
+    '<button style="background:#7a1f3d" onclick="lyClip()">② 복사한 가사 바로 넣기</button>' +
+    '<textarea id="lyIn" placeholder="또는 여기에 가사를 붙여 넣고 아래 저장을 누르세요"></textarea>' +
+    '<button style="background:#b5761a" onclick="lySave()">💾 가사 저장</button><div id="lyMsg"></div></div>', true);
+  S = {i:i, k:k, mr:null, og:null, mel:null, ly:{lines:[], times:null}, ready:false, src:'', want:false};
+  favShow(); voiceShow();
+  var me = S;
+  var pm = getMr(k.mr).then(function(b){ if (S !== me) return; me.mr = URL.createObjectURL(b); });
+  var pl = Promise.all([getMel(k.mel).catch(function(){ return null; }), getLyr(k.orig)]).then(function(r){ if (S !== me) return; me.mel = r[0]; lyBuild(me, r[1].lyr, r[1].times); lyDraw(-1); var P = $('lyPanel'); if (P) P.classList.toggle('need', !me.ly.lines.length); });
+  var first = voiceOn() ? getOrig(k.orig).then(function(b){ if (S !== me) return; me.og = URL.createObjectURL(b); }).catch(function(){}) : null;
+  Promise.all([pm, pl, first]).then(function(){
+    if (S !== me) return; me.ready = true; $('wait').textContent = '';
+    setSrc(voiceOn() && me.og ? me.og : me.mr, 0);
+    if (AUTO) start();
+    preNext();
+  }).catch(function(){ if (S === me) $('wait').innerHTML = '노래를 못 불러왔어요 😢<br>인터넷을 확인하고 <b>◀ 뒤로</b>를 눌렀다가 다시 골라 주세요.'; });
+  TICK = setInterval(tick, 100);
+}
+function preNext(){
+  var nk = VIEW[(S.i + 1) % VIEW.length]; if (!nk || nk === S.k) return;
+  setTimeout(function(){ getMr(nk.mr).catch(function(){}); getMel(nk.mel).catch(function(){}); if (AUTO) getOrig(nk.orig).catch(function(){}); }, 4000);
+}
+function setSrc(u, t){ if (!u) return; S.src = u; AU.src = u; try { AU.currentTime = t || 0; } catch (e) {} }
+function start(){ if (!S || !S.ready) { if (S) S.want = true; return; } var p = AU.play(); if (p && p.catch) p.catch(function(){ $('play').textContent = '▶ 한 번 더 눌러 주세요'; }); }
+function playTap(){ if (!S) return; if (!S.ready) { $('wait').textContent = '아직 불러오는 중이에요… 조금만 기다려 주세요'; return; } if (AU.paused) start(); else AU.pause(); }
+function voiceTap(){
+  if (!S) return; var on = !voiceOn(); try { localStorage.setItem('dadvoice', on ? '1' : '0'); } catch (e) {} voiceShow();
+  if (!S.ready) return;
+  var t = AU.currentTime, playing = !AU.paused, me = S;
+  if (on) {
+    if (me.og) { setSrc(me.og, t); if (playing) start(); return; }
+    $('wait').textContent = '가수 목소리를 불러오는 중이에요…';
+    getOrig(me.k.orig).then(function(b){ if (S !== me) return; me.og = URL.createObjectURL(b); $('wait').textContent = ''; if (!voiceOn()) return; var t2 = AU.currentTime, p2 = !AU.paused; setSrc(me.og, t2); if (p2) start(); })
+      .catch(function(){ if (S === me) $('wait').textContent = '가수 목소리를 못 불러왔어요. 반주로 계속해요.'; });
+  } else { setSrc(me.mr, t); if (playing) start(); }
+}
+function voiceShow(){ var b = $('voice'); if (!b) return; var on = voiceOn(); b.textContent = on ? '🎧 가수 목소리 끄기' : '🎧 가수 목소리 켜기'; b.className = on ? '' : 'off'; }
+function favTap(){ if (!S) return; var f = favs(), p = f.indexOf(S.k.orig); if (p >= 0) f.splice(p, 1); else f.push(S.k.orig); favSet(f); favShow(); }
+function favShow(){ var b = $('favB'); if (!b || !S) return; var on = isFav(S.k.orig); b.textContent = on ? '💖 좋아하는 노래예요' : '🤍 좋아요 (좋아하는 노래에 넣기)'; b.className = on ? 'on' : ''; }
+function nextSong(){ if (!S) return; var n = (S.i + 1) % VIEW.length; var a = AUTO; stopAll(); AUTO = a; STACK[STACK.length - 1] = function(){ songScreen(n); }; songScreen(n); if (!a) { AUTO = false; } }
+AU.addEventListener('play', function(){ var b = $('play'); if (b) b.textContent = '⏸ 잠깐 멈춤'; });
+AU.addEventListener('pause', function(){ var b = $('play'); if (b && S && !AU.ended) b.textContent = '▶ 이어서 부르기'; });
+AU.addEventListener('ended', function(){
+  if (!S) return; var b = $('play'); if (b) b.textContent = '▶ 처음부터 다시';
+  if (AUTO) { $('wait').textContent = '곧 다음 노래가 나와요…'; var me = S; setTimeout(function(){ if (S === me) { nextSong(); } }, 3000); }
+});
+AU.addEventListener('error', function(){ if (S && S.src && S.src === S.og) { $('wait').textContent = '가수 목소리가 안 나와서 반주로 바꿨어요.'; var t = AU.currentTime; setSrc(S.mr, t); start(); } });
+function tick(){
+  if (!S) return;
+  if (S.want && S.ready) { S.want = false; start(); }
+  var d = AU.duration || (S.mel && S.mel.dur) || 0, t = AU.currentTime || 0;
+  var pb = document.querySelector('#prog div'); if (pb) pb.style.width = (d ? Math.min(100, t / d * 100) : 0) + '%';
+  var tm = $('tm'); if (tm) tm.textContent = fmt(t) + ' / ' + fmt(d);
+  if (S.ready) lyDraw(AU.paused && t === 0 ? -1 : t);
+}
+
+/* ---------- 가사 ---------- */
+function autoTimes(n, M){
+  if (!M || !M.notes) return null;
+  var hop = M.hop, ph = [], st = -1, last = -1, i;
+  for (i = 0; i < M.notes.length; i++) { if (M.notes[i]) { if (st < 0 || (i - last) * hop > 0.35) { if (st >= 0) ph.push([st * hop, last * hop]); st = i; } last = i; } }
+  if (st >= 0) ph.push([st * hop, last * hop]);
+  ph = ph.filter(function(p){ return p[1] - p[0] >= 0.4; });
+  if (!ph.length) return null;
+  while (ph.length > n) { var bi = 0, bg = 1e9; for (i = 0; i < ph.length - 1; i++) { var g = ph[i + 1][0] - ph[i][1]; if (g < bg) { bg = g; bi = i; } } ph.splice(bi, 2, [ph[bi][0], ph[bi + 1][1]]); }
+  while (ph.length < n) { var li = 0, ld = 0; for (i = 0; i < ph.length; i++) { var dd = ph[i][1] - ph[i][0]; if (dd > ld) { ld = dd; li = i; } } var mid = (ph[li][0] + ph[li][1]) / 2; ph.splice(li, 1, [ph[li][0], mid], [mid, ph[li][1]]); }
+  return ph.map(function(p){ return Math.round(p[0] * 100) / 100; });
+}
+function lyBuild(s, text, times){
+  var lines = String(text || '').replace(/\r/g, '').split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x && !/^\[.*\]$/.test(x); });
+  var ly = {lines:lines, times:(times && times.length == lines.length) ? times : null, ct:null};
+  if (lines.length && !ly.times) ly.times = autoTimes(lines.length, s.mel);
+  else if (ly.times) getCT().then(function(A){ var d = A[s.k.orig]; if (!d || d.n !== lines.length) return; ly.ct = d.ct.map(function(row, i){ if (!row) return null; var c = Array.from(lines[i]).filter(function(x){ return x.trim(); }).length; return (row.length !== c || Math.abs(d.t0[i] - ly.times[i]) > 0.4) ? null : row; }); });
+  s.ly = ly;
+}
+function lyDraw(t){
+  var cur = $('lyCur'), nx = $('lyNext'); if (!cur || !S) return;
+  var L = S.ly.lines, T = S.ly.times;
+  if (!L.length) { cur.dataset.li = ''; cur.textContent = '🎵 이 노래는 가사가 아직 없어요'; cur.style.color = '#d8c8e6'; nx.textContent = '노래는 그대로 부를 수 있어요'; return; }
+  cur.style.color = '';
+  if (!T || t < 0) { cur.dataset.li = ''; cur.textContent = L[0]; nx.textContent = L[1] || ''; return; }
+  var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.4) i = x;
+  if (i < 0) { cur.dataset.li = ''; var left = T[0] - t; cur.innerHTML = left <= 3 ? '<span style="font-size:1.5em;color:#ffd84a">' + Math.max(1, Math.ceil(left)) + '</span>' : '<span style="color:#ffd84a">♪ 전주 중…</span>'; nx.textContent = L[0]; return; }
+  if (cur.dataset.li != String(i)) { cur.dataset.li = String(i); cur.dataset.n = '-1'; cur.innerHTML = Array.from(L[i]).map(function(ch){ return '<span class="lc">' + esc(ch) + '</span>'; }).join(''); }
+  var cs = cur.children, cnt = 0, q; for (q = 0; q < cs.length; q++) if (cs[q].textContent.trim()) cnt++;
+  var ctr = S.ly.ct && S.ly.ct[i], n;
+  if (ctr) n = ctr.filter(function(v){ return T[i] + v <= t + 0.05; }).length;
+  else { var end = i + 1 < T.length ? T[i + 1] : T[i] + 6, span = Math.max(0.8, (end - T[i]) * 0.85); n = Math.round(Math.max(0, Math.min(1, (t - T[i]) / span)) * cnt); }
+  if (cur.dataset.n != String(n)) { cur.dataset.n = String(n); var seen = 0; for (q = 0; q < cs.length; q++) { if (cs[q].textContent.trim()) seen++; cs[q].className = seen <= n && seen > 0 ? 'lc on' : 'lc'; } }
+  nx.textContent = L[i + 1] || '';
+}
+
+
+
+/* ---------- PC에서 가사 넣기 ---------- */
+function lyFind(){ if (!S) return; window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(S.k.artist + ' ' + S.k.title + ' 가사'), '_blank'); }
+function lyClip(){
+  if (!navigator.clipboard || !navigator.clipboard.readText) { $('lyMsg').textContent = '이 브라우저는 바로 넣기가 안 돼요. 칸에 붙여 넣고 저장을 누르세요.'; return; }
+  navigator.clipboard.readText().then(function(t){ $('lyIn').value = t; lySave(); }).catch(function(){ $('lyMsg').textContent = '붙여넣기를 허용해 주세요. 또는 칸에 붙여 넣고 저장을 누르세요.'; });
+}
+function lySave(){
+  if (!S) return; var me = S, t = String($('lyIn').value || '').trim();
+  if (t.length < 20) { $('lyMsg').textContent = '가사가 너무 짧아요. 가사 전체를 붙여 넣어 주세요.'; return; }
+  $('lyMsg').textContent = '저장하는 중…';
+  fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({k:KEY, api:'lyrsave', id:me.k.orig, text:t, times:null})})
+    .then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok) throw new Error(j.err || 'fail');
+      if (S !== me) return; lyBuild(me, t, null); $('lyPanel').classList.remove('need'); lyDraw(-1);
+      LYRCACHE[me.k.orig] = 1; var c = document.querySelector('.card[data-o="' + me.k.orig + '"] .nolyr'); if (c) c.remove();
+      alertMsg('가사를 저장했어요. 줄마다 시간은 아드님 쪽에서 목소리에 맞춰 다시 맞춰져요.');
+    }).catch(function(){ $('lyMsg').textContent = '저장이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요.'; });
+}
+function alertMsg(t){ var w = $('wait'); if (w) { w.textContent = t; setTimeout(function(){ if (w.textContent == t) w.textContent = ''; }, 6000); } }
+/* PC 목록: 가사 없는 곡 표시 */
+var LYRCACHE = {};
+function markNoLyr(){
+  if (!ISPC) return;
+  VIEW.forEach(function(k){
+    if (LYRCACHE[k.orig] !== undefined) return paint(k);
+    getLyr(k.orig).then(function(j){ LYRCACHE[k.orig] = String(j.lyr || '').trim() ? 1 : 0; paint(k); });
+  });
+  function paint(k){ var c = document.querySelector('.card[data-o="' + k.orig + '"] span.ar'); if (c && LYRCACHE[k.orig] === 0 && !c.querySelector('.nolyr')) c.insertAdjacentHTML('beforeend', '<span class="nolyr">📝 가사 없음</span>'); }
+}
+
+/* ---------- 첫 화면 ---------- */
+(function(){ var b = $('sp-bulbs'), n = 22, h = ''; for (var i = 0; i < n; i++) { var t = i / n, x, y; if (t < .25) { x = t * 4; y = 0; } else if (t < .5) { x = 1; y = (t - .25) * 4; } else if (t < .75) { x = 1 - (t - .5) * 4; y = 1; } else { x = 0; y = 1 - (t - .75) * 4; } h += '<i style="left:calc(' + (x * 100) + '% - 6px);top:calc(' + (y * 100) + '% - 6px)"></i>'; } b.innerHTML = h; })();
+var LISTREADY = null;
+function splash(){ stopAll(); $('splash').classList.remove('hide'); $('sp-ver').textContent = '아빠 노래방 · ' + VER; }
+function enter(){
+  $('splash').classList.add('hide');
+  if (!KEY) { home(); return; }
+  if (SONGS.length) { home(); return; }
+  show('<div class="msg">노래 목록을 불러오는 중이에요…</div>');
+  (LISTREADY || Promise.reject()).then(home).catch(function(){ show('<div class="msg">노래 목록을 못 불러왔어요 😢<br>인터넷(와이파이)을 확인하고<br>앱을 닫았다가 다시 열어 주세요.</div>'); });
+}
+
+/* 뒤로 가기 버튼(휴대폰 아래 ◁)도 앱 안에서 뒤로 */
+history.pushState({m:1}, '');
+window.addEventListener('popstate', function(){ if (STACK.length > 1) { goBack(); history.pushState({m:1}, ''); } else if ($('splash').classList.contains('hide')) { splash(); history.pushState({m:1}, ''); } });
+
+if (ISPC) document.body.classList.add('pc');
+splash();
+if (KEY) LISTREADY = loadList();
+</script>
+</body>
+</html>
