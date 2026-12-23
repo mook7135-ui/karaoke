@@ -150,7 +150,7 @@ body:not(.home) .ttSide{display:none !important}
 </head>
 <body>
 <div class="wrap">
-  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월20일 최고음표시</span></div></div><div class="sp"></div></header>
+  <header><div style="font-size:40px">🎤</div><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월23일 황금 턴테이블</span></div></div><div class="sp"></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -801,7 +801,7 @@ function lpShow(){
   var b = $('lpCtl'); if (!b || !LP.on) return; var k = LP.list[LP.pos] || {};
   b.innerHTML = '<div class="row"><div class="now"><b>🎧 ' + esc(k.title || '') + '</b><small>' + esc(k.artist || '') + ' · ' + (LP.pos + 1) + '/' + LP.list.length + '곡' + (LP.label ? ' · ' + esc(LP.label) : '') + (LP.orig === false && !LP.st ? ' · 원곡이 없어 반주로 나와요' : '') + '</small>' + (LP.st ? '<div class="st">' + esc(LP.st) + '</div>' : '') + '</div>' +
     '<button class="lb" onclick="lpGo(-1)" title="이전 곡">⏮</button><button class="lb on" onclick="lpToggle()" title="재생/멈춤">' + (LP.el && !LP.el.paused ? '⏸' : '▶') + '</button><button class="lb" onclick="lpGo(1)" title="다음 곡">⏭</button>' +
-    '<button class="lb" onclick="lpRestart()" title="처음부터 다시 듣기" style="font-size:16px;font-weight:800">⟲ 다시 듣기</button>' + '<button class="lb' + (lpRep() != 'off' ? ' on' : '') + '" onclick="lpRepCycle()" title="반복" style="font-size:16px;font-weight:800">' + ({all:'🔁 전체 반복', one:'🔂 한 곡 반복', off:'➡ 반복 안 함'})[lpRep()] + '</button>' + '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb' + (lpLyWant() ? ' on' : '') + '" onclick="lpLyToggle()" title="가사 보기/숨기기">📝</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
+    (window.ttOpen ? '<button class="lb" onclick="ttOpen()" title="턴테이블 크게 보기" style="font-size:16px;font-weight:800">💿 턴테이블</button>' : '') + '<button class="lb" onclick="lpRestart()" title="처음부터 다시 듣기" style="font-size:16px;font-weight:800">⟲ 다시 듣기</button>' + '<button class="lb' + (lpRep() != 'off' ? ' on' : '') + '" onclick="lpRepCycle()" title="반복" style="font-size:16px;font-weight:800">' + ({all:'🔁 전체 반복', one:'🔂 한 곡 반복', off:'➡ 반복 안 함'})[lpRep()] + '</button>' + '<button class="lb' + (LP.shuffle ? ' on' : '') + '" onclick="lpShuf()" title="섞어 듣기">🔀</button><button class="lb' + (lpLyWant() ? ' on' : '') + '" onclick="lpLyToggle()" title="가사 보기/숨기기">📝</button><button class="lb" onclick="lpStop()" title="끄기">✖</button></div>' +
     '<div class="row"><input type="range" id="lpSeek" min="0" max="1000" value="0" oninput="lpSeek(this.value)" style="flex:1"><span class="st" id="lpTime"></span></div>';
   lpTick();
 }
@@ -863,7 +863,7 @@ function song(i){
     '<div class="msg" id="nlLeft" style="text-align:left;font-size:19px;color:var(--gold)">' + (NLMODE || noLyr(k) ? '📝 가사 없는 곡 <b>' + nlLeft() + '곡</b> 남았어요' + (noLyr(k) ? ' (이 곡 포함)' : '') : '') + '</div>' +
     '<h2>🎤 ' + esc(k.title) + ' <small>' + (bookNoS(k) ? '[' + bookNoS(k) + '] ' : '') + esc(k.artist) + '</small></h2>' +
     '<div class="note" id="kRange" style="font-size:18px;color:#ffb070;margin:2px 0 8px"></div>' +
-    '<div class="bar" style="justify-content:flex-start"><button class="btn big modeb" id="modeMr" onclick="kMode(\'mr\')">🎤 반주만 듣기</button><button class="btn big modeb" id="modeOrig" onclick="kMode(\'orig\')">🎵 원곡(가수 목소리)으로 듣기</button></div>' +
+    '<div class="bar" style="justify-content:flex-start"><button class="btn big modeb" id="modeMr" onclick="kMode(\'mr\')">🎤 반주만 듣기</button><button class="btn big modeb" id="modeOrig" onclick="kMode(\'orig\')">🎵 원곡(가수 목소리)으로 듣기</button>' + (window.ttOpen ? '<button class="btn big ghost" onclick="ttOpen()">💿 턴테이블 보기</button>' : '') + '</div>' +
     '<div class="note">위 버튼으로 <b>반주만</b> 또는 <b>원곡</b>을 고를 수 있어요(부르는 중에도 바꿀 수 있어요). <b style="color:var(--gold)">금색 막대</b>가 원래 멜로디, <b style="color:var(--bad)">분홍 점</b>이 내 목소리예요. 맞으면 <b style="color:var(--ok)">초록</b>으로 바뀌어요. 막대 위 글자는 <b>음 이름(도레미)</b>이고, <b style="color:#ff8c42">주황 막대</b>가 이 노래의 최고음이에요.</div>' +
     '<div class="lybox" id="lyBox"><div class="lycur" id="lyCur">가사를 불러오는 중…</div><div class="lynext" id="lyNext"></div></div>' +
     '<div class="kbox"><canvas id="kc"></canvas><div class="cue" id="kCue">준비 중…</div></div>' +
@@ -1073,71 +1073,6 @@ home();
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-/* ---------- 진짜 3D 턴테이블 (three.js) ---------- */
-(function(){
-  var box = document.getElementById('ttBox'), cv = document.getElementById('tt3c');
-  if (!box || !cv || !window.THREE) return;
-  var T = THREE, R;
-  try { R = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch (e) { return; }
-  document.body.classList.add('has3d');
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  var S = new T.Scene(), C = new T.PerspectiveCamera(32, 1.15, 0.1, 100);
-  C.position.set(0.6, 6.4, 7.4); C.lookAt(0, 0.2, 0);
-  S.add(new T.AmbientLight(0xffffff, 0.55));
-  var d = new T.DirectionalLight(0xffe2b8, 1.1); d.position.set(4, 8, 5); S.add(d);
-  var d2 = new T.DirectionalLight(0x9fb6ff, 0.35); d2.position.set(-5, 3, -3); S.add(d2);
-  var glow = new T.PointLight(0xffc870, 0.0, 9); glow.position.set(-0.4, 2.2, 0.4); S.add(glow);
-  var G = new T.Group(); S.add(G);
-  function mat(c, r, m){ return new T.MeshStandardMaterial({color:c, roughness:r, metalness:m}); }
-  // 받침(나무 상자 + 금색 테두리)
-  var gold = mat(0xd9b56d, 0.3, 0.85);
-  var trim = new T.Mesh(new T.BoxGeometry(5.5, 0.5, 4.4), gold); trim.position.y = -0.05; G.add(trim);
-  var base = new T.Mesh(new T.BoxGeometry(5.3, 0.62, 4.2), mat(0x5a2618, 0.55, 0.08)); G.add(base);
-  var top = new T.Mesh(new T.BoxGeometry(5.1, 0.04, 4.0), mat(0x3a1710, 0.4, 0.1)); top.position.y = 0.32; G.add(top);
-  // 플래터
-  var plat = new T.Mesh(new T.CylinderGeometry(1.78, 1.78, 0.14, 72), mat(0xb8b8b8, 0.25, 0.9)); plat.position.set(-0.55, 0.4, 0.05); G.add(plat);
-  // LP판 그림(홈·빛·라벨)
-  var tc = document.createElement('canvas'); tc.width = tc.height = 512; var x = tc.getContext('2d');
-  x.fillStyle = '#121212'; x.beginPath(); x.arc(256, 256, 256, 0, 7); x.fill();
-  for (var r = 250; r > 96; r -= 3) { x.strokeStyle = r % 6 ? '#1d1d1d' : '#0b0b0b'; x.lineWidth = 1.4; x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }
-  var g1 = x.createLinearGradient(0, 0, 512, 512); g1.addColorStop(0.35, 'rgba(255,255,255,0)'); g1.addColorStop(0.5, 'rgba(255,255,255,.16)'); g1.addColorStop(0.65, 'rgba(255,255,255,0)');
-  x.fillStyle = g1; x.beginPath(); x.arc(256, 256, 250, 0, 7); x.fill();
-  var g2 = x.createRadialGradient(256, 256, 10, 256, 256, 92); g2.addColorStop(0, '#f6dc96'); g2.addColorStop(1, '#c99a42');
-  x.fillStyle = g2; x.beginPath(); x.arc(256, 256, 92, 0, 7); x.fill();
-  x.fillStyle = '#5a1f2e'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.fillText('음악다방', 256, 236); x.font = 'bold 20px sans-serif'; x.fillText('MUSIC CAFÉ', 256, 300);
-  x.fillStyle = '#2a1219'; x.beginPath(); x.arc(256, 256, 8, 0, 7); x.fill();
-  var tex = new T.CanvasTexture(tc); tex.anisotropy = 4;
-  var blk = mat(0x111111, 0.45, 0.2);
-  var rec = new T.Mesh(new T.CylinderGeometry(1.66, 1.66, 0.05, 96), [blk, new T.MeshStandardMaterial({map:tex, roughness:0.35, metalness:0.25}), blk]);
-  rec.position.set(-0.55, 0.5, 0.05); G.add(rec);
-  var spin = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.22, 16), mat(0xeeeeee, 0.2, 1)); spin.position.set(-0.55, 0.58, 0.05); G.add(spin);
-  // 톤암 (축을 중심으로 돌아감)
-  var pivot = new T.Group(); pivot.position.set(1.85, 0.36, -1.35); G.add(pivot);
-  var post = new T.Mesh(new T.CylinderGeometry(0.22, 0.26, 0.45, 32), gold); post.position.y = 0.2; pivot.add(post);
-  var cw = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.3, 24), mat(0x888888, 0.3, 0.9)); cw.rotation.x = Math.PI / 2; cw.position.set(0, 0.48, -0.42); pivot.add(cw);
-  var arm = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 2.7, 16), mat(0xe8e8e8, 0.2, 1)); arm.rotation.x = Math.PI / 2; arm.position.set(0, 0.48, 1.2); pivot.add(arm);
-  var head = new T.Mesh(new T.BoxGeometry(0.28, 0.1, 0.42), gold); head.position.set(-0.08, 0.44, 2.55); head.rotation.y = 0.35; pivot.add(head);
-  var REST = 0.3, PLAY = -0.42; pivot.rotation.y = REST;
-  // 손잡이·불빛
-  var knob = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.18, 32), gold); knob.position.set(2.0, 0.42, 1.45); G.add(knob);
-  var ledM = new T.MeshStandardMaterial({color:0x3a1a20, emissive:0x000000}); var led = new T.Mesh(new T.SphereGeometry(0.09, 16, 12), ledM); led.position.set(-2.2, 0.4, 1.65); G.add(led);
-  function size(){ var w = cv.clientWidth || 240; R.setSize(w, Math.round(w / 1.15), false); }
-  size(); window.addEventListener('resize', size);
-  var t0 = performance.now(), sp = 0;
-  function loop(now){
-    requestAnimationFrame(loop);
-    if (document.hidden || box.offsetParent === null) return;
-    var on = document.body.classList.contains('spin') || document.body.classList.contains('spin2');
-    sp += ((on ? 1 : 0) - sp) * 0.04;                      // 천천히 돌기 시작·멈춤
-    rec.rotation.y -= 0.06 * sp;
-    var tgt = on ? PLAY : REST; pivot.rotation.y += (tgt - pivot.rotation.y) * 0.05;
-    ledM.emissive.setHex(on ? 0x22ff66 : 0x000000); glow.intensity = 0.9 * sp;
-    var t = (now - t0) / 1000; G.rotation.y = Math.sin(t * 0.4) * 0.22; G.position.y = Math.sin(t * 0.9) * 0.05;
-    R.render(S, C);
-  }
-  requestAnimationFrame(loop);
-})();
-</script>
+<script src="turntable.js?v=1"></script>
 </body>
 </html>
