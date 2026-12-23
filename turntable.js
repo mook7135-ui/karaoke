@@ -214,11 +214,12 @@
   var strobe = new T.PointLight(0xff6a28, 0, 9, 2); strobe.position.set(-18.7, 1.7, 9.2); G.add(strobe);
 
   /* ---- 탁자 ---- */
+  var FLOOR;
   (function(){
     var c = canvas(1024, 1024), x = c.getContext('2d'); x.fillStyle = '#2a130b'; x.fillRect(0, 0, 1024, 1024);
     for (var i = 0; i < 520; i++) { var y = Math.random() * 1024; x.strokeStyle = 'rgba(' + (Math.random() > 0.5 ? '96,48,24,' : '12,4,2,') + Math.random() * 0.3 + ')'; x.lineWidth = 0.6 + Math.random() * 2.4; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(340, y + Math.random() * 26 - 13, 680, y + Math.random() * 26 - 13, 1024, y); x.stroke(); }
     var a = canvas(256, 256), z = a.getContext('2d'), g = z.createRadialGradient(128, 128, 40, 128, 128, 128); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#ddd'); g.addColorStop(1, '#000'); z.fillStyle = g; z.fillRect(0, 0, 256, 256);
-    var f = new T.Mesh(new T.CircleGeometry(72, 64), new T.MeshPhysicalMaterial({map:tex(c, 1), alphaMap:tex(a), transparent:true, roughness:0.38, metalness:0, clearcoat:0.15, clearcoatRoughness:0.4, envMapIntensity:0.22})); f.rotation.x = -PI / 2; f.position.y = -7.4; f.receiveShadow = true; S.add(f);
+    var f = new T.Mesh(new T.CircleGeometry(72, 64), new T.MeshPhysicalMaterial({map:tex(c, 1), alphaMap:tex(a), transparent:true, roughness:0.38, metalness:0, clearcoat:0.15, clearcoatRoughness:0.4, envMapIntensity:0.22})); f.rotation.x = -PI / 2; f.position.y = -7.4; f.receiveShadow = true; S.add(f); FLOOR = f;
   })();
 
   /* ---- 움직임 ---- */
@@ -310,6 +311,14 @@
   function zoom(k){ var t = V[cam.v].tip; cam.g = null; cam.d = Math.max(t ? 5.5 : 26, Math.min(t ? 40 : 130, cam.d * k)); dirty = 3; }
   cv.addEventListener('wheel', function(e){ if (!big) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 0.926); }, {passive:false});
 
+  /* ---- 가벼운 방식 (느린 기기에서 자동) ---- */
+  var LITE = false;
+  function lite(save){
+    if (LITE) return; LITE = true; if (save) try { localStorage.setItem('ttlite', Date.now()); } catch (e) {}
+    R.shadowMap.type = T.PCFShadowMap; R.shadowMap.needsUpdate = true;
+    FLOOR.material = new T.MeshLambertMaterial({map:FLOOR.material.map, alphaMap:FLOOR.material.alphaMap, transparent:true, color:0xd8c0b0});
+    S.traverse(function(m){ if (!m.isMesh) return; var q = m.material; if (q.clearcoat && q !== RUBY && q !== DIA) q.clearcoat = 0; q.needsUpdate = true; }); lastW = 0; dirty = 5;
+  }
   /* ---- 그리기 ---- */
   var dirty = 5, lastW = 0, lastH = 0, q = 1, slow = 0, cnt = 0;
   function size(){
@@ -321,11 +330,13 @@
   var last = performance.now(), acc = 0;
   function loop(t){
     requestAnimationFrame(loop); if (document.hidden || (!big && box.offsetParent === null)) { last = t; return; }
-    var dt = (t - last) / 1000; if (dt < (big ? 0.015 : 0.031)) return; last = t;   // 작은 화면은 초당 30장
+    var dt = (t - last) / 1000; if (dt < (big ? (LITE ? 0.03 : 0.015) : (LITE ? 0.062 : 0.031))) return; last = t;   // 작은 화면은 초당 30장
     var raw = dt; dt = Math.min(dt, 0.1); size();
     var a = step(dt), b = camStep(dt); if (a || b) dirty = Math.max(dirty, 1);
-    if (dirty > 0) { dirty--; R.render(S, C); if (big) { slow += raw; if (++cnt >= 10) { var ft = slow / cnt; if (ft > 0.04 && q > 0.42) { q = Math.max(0.42, q * (ft > 0.09 ? 0.65 : 0.82)); lastW = 0; } slow = cnt = 0; } } }   // 느린 기기는 화질을 조금 낮춤
+    if (dirty > 0) { dirty--; R.render(S, C); if (big) { slow += raw; if (++cnt >= 10) { var ft = slow / cnt; if (ft > 0.045) { if (!LITE) lite(true); else if (q > 0.62) { q = Math.max(0.62, q * 0.85); lastW = 0; } } slow = cnt = 0; } } }   // 느린 기기는 화질을 조금 낮춤
   }
-  document.body.classList.add('has3d'); size(); requestAnimationFrame(loop);
-  window.__tt = {R:R, q:function(){ return q; }, step:step, cam:camStep, view:view, st:st, draw:function(){ size(); R.render(S, C); }};
+  document.body.classList.add('has3d');
+  try { if (Date.now() - (+localStorage.getItem('ttlite') || 0) < 7 * 864e5) lite(); } catch (e) {}   // 느렸던 기기는 일주일 동안 처음부터 가볍게
+  size(); requestAnimationFrame(loop);
+  window.__tt = {R:R, lite:lite, q:function(){ return q; }, step:step, cam:camStep, view:view, st:st, draw:function(){ size(); R.render(S, C); }};
 })();
