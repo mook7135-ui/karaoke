@@ -152,7 +152,7 @@ body.pc .nolyr{display:inline}
 <button id="fs" onclick="fsToggle()" title="전체화면">⛶</button>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
-var VER = '12월23일 14판';
+var VER = '12월23일 15판';
 /* 엄마 노래방 곡 (원곡 파일 ID) — m: 어머니가 고르신 곡, r: 아들 추천 곡 */
 var MOM = {
 m:["1CING1xuLxltXBAbgd_AfaFpp7IXGyZJb","1gPO7rw4GbtoQgLj9CAg2PJmNzvMXJcVv","1FX2w4SZ_ULV5Qs49byyMrCpoVGeQrHrn","1Pk6beSRmECpJi1UXNgiU1oSRkqeHyjXB","13G8xBKJXJpUmlb2Fyx0WjAeTBxubUX8S","1p3ZeswxZmSycXBgJ-4axXNs8aPgCOMvr","15huYMTXt3au_qJx5GCDXA5mSz-Mnyd9P","12kWXtjdEvx6D3mcSpPqGYCpr3DOCmBNe","1c2qAlQFCOkjXK34AwXGi4xCLcftj965e","1jwgcadOrO43tosP31s1xDJ-hWf-evOWo","102odgTAJprlDgQ4hA0sOE7kwU4mQaDIO","1yr6bwwaJIIOHXfh13PwTmZh-2c9-Z_tP","1R1qgc2wWM_ivg1_L1qvP1w9mrXuIQLGz","1axPiVwnw04st-RlWiuY8LTux_4RkCTCa","1z5VGy6C9TgBDwAFB08bclqkR_e0i0Fy6","1MHRpiAG3KWmBoc-OwqNB3jnZlF4VOdw7","1JqY4A6WD9v_jtYhqQ-8tB-uH6_Jjnq-y","1mOWDfke61UXgzzHtDAlsvaWohr54uxUe","1cMw4lf2GXwvNpYZcrBw4sCKPQMJ3NeYS","1toWITaALdwLea8YLr9k5n3zafk7Vbopj"],
@@ -452,7 +452,7 @@ function lyDraw(t){
   if (!L.length) { cur.dataset.li = ''; cur.textContent = '🎵 이 노래는 가사가 아직 없어요'; cur.style.color = '#d8c8e6'; nx.textContent = '노래는 그대로 부를 수 있어요'; return; }
   cur.style.color = '';
   if (!T || t < 0) { cur.dataset.li = ''; cur.textContent = L[0]; nx.textContent = L[1] || ''; return; }
-  var i = -1; for (var x = 0; x < T.length; x++) if (T[x] <= t + 0.4) i = x;
+  var i = -1; for (var x = 0; x < T.length; x++) { var pc = x > 0 && S.ly.ct && S.ly.ct[x - 1], ld = pc && pc.length ? Math.max(0.05, Math.min(0.5, T[x] - T[x - 1] - pc[pc.length - 1] - 0.25)) : 0.4; if (T[x] <= t + ld) i = x; }
   if (i < 0) { cur.dataset.li = ''; var left = T[0] - t; cur.innerHTML = left <= 3 ? '<span style="font-size:1.5em;color:#ffd84a">' + Math.max(1, Math.ceil(left)) + '</span>' : '<span style="color:#ffd84a">♪ 전주 중…</span>'; nx.textContent = L[0]; return; }
   if (cur.dataset.li != String(i)) { cur.dataset.li = String(i); cur.dataset.n = '-1'; cur.innerHTML = Array.from(L[i]).map(function(ch){ return '<span class="lc">' + esc(ch) + '</span>'; }).join(''); }
   var cs = cur.children, cnt = 0, q; for (q = 0; q < cs.length; q++) if (cs[q].textContent.trim()) cnt++;
