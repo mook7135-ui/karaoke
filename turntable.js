@@ -5,7 +5,7 @@
   var T = THREE, R, PI = Math.PI, MOB = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   try { R = new T.WebGLRenderer({canvas:cv, antialias:true, alpha:true, powerPreference:'high-performance'}); } catch (e) { return; }
   R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;   // 그림자는 톤암이 움직일 때만 다시 그림
   var AN = Math.min(16, R.capabilities.getMaxAnisotropy()), TX = MOB ? 1024 : 2048;
   var S = new T.Scene(), C = new T.PerspectiveCamera(30, 1.2, 0.4, 400);
 
@@ -239,7 +239,7 @@
     if (!far) st.a = tgt; else if (st.up > 0.75) st.a += Math.max(-dt * 0.42, Math.min(dt * 0.42, tgt - st.a));
     st.sp += ((n.on ? 1 : 0) - st.sp) * Math.min(1, dt * 1.6); if (st.sp < 0.002) st.sp = 0;
     st.rot -= st.sp * dt * 2 * PI * 33.333 / 60; PL.rotation.y = st.rot;
-    var e = st.up * st.up * (3 - 2 * st.up); AY.rotation.y = st.a;
+    var e = st.up * st.up * (3 - 2 * st.up); AY.rotation.y = st.a; if (Math.abs(st.a - (st.sa || 0)) > 0.002 || Math.abs(st.up - (st.su || 0)) > 0.02) { st.sa = st.a; st.su = st.up; R.shadowMap.needsUpdate = true; }
     AX.rotation.x = -e * 0.055 + (1 - e) * 0.0006 * Math.sin(st.rot * 2 + 1); lift.position.y = -0.36 + e * 0.3; lev.rotation.x = -e * 0.3;
     LEDM.emissiveIntensity = 2.4 * st.sp; SLM.emissiveIntensity = 2.6 * st.sp; strobe.intensity = 2.2 * st.sp;
     return Math.abs(st.a + st.up * 9 + st.sp - before) > 1e-5 || st.sp > 0;
@@ -314,7 +314,7 @@
   var dirty = 5, lastW = 0, lastH = 0, q = 1, slow = 0, cnt = 0;
   function size(){
     var w = big ? bigC.clientWidth : home3.clientWidth, h = big ? bigC.clientHeight : Math.round(w / 1.2); if (!w || !h || (w === lastW && h === lastH)) return; lastW = w; lastH = h;
-    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOB ? 1.75 : 2) * q); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); dirty = 5;
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOB ? 1.75 : 1.5) * q); R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); dirty = 5;
   }
   window.addEventListener('resize', size);
   cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); }); cv.addEventListener('webglcontextrestored', function(){ dirty = 5; });
@@ -324,8 +324,8 @@
     var dt = (t - last) / 1000; if (dt < (big ? 0.015 : 0.031)) return; last = t;   // 작은 화면은 초당 30장
     var raw = dt; dt = Math.min(dt, 0.1); size();
     var a = step(dt), b = camStep(dt); if (a || b) dirty = Math.max(dirty, 1);
-    if (dirty > 0) { dirty--; R.render(S, C); if (big) { slow += raw; if (++cnt >= 40) { if (slow / cnt > 0.045 && q > 0.55) { q *= 0.82; lastW = 0; } slow = cnt = 0; } } }   // 느린 기기는 화질을 조금 낮춤
+    if (dirty > 0) { dirty--; R.render(S, C); if (big) { slow += raw; if (++cnt >= 10) { var ft = slow / cnt; if (ft > 0.04 && q > 0.42) { q = Math.max(0.42, q * (ft > 0.09 ? 0.65 : 0.82)); lastW = 0; } slow = cnt = 0; } } }   // 느린 기기는 화질을 조금 낮춤
   }
   document.body.classList.add('has3d'); size(); requestAnimationFrame(loop);
-  window.__tt = {step:step, cam:camStep, view:view, st:st, draw:function(){ size(); R.render(S, C); }};
+  window.__tt = {R:R, q:function(){ return q; }, step:step, cam:camStep, view:view, st:st, draw:function(){ size(); R.render(S, C); }};
 })();
