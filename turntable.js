@@ -291,7 +291,7 @@
   function mirror(){
     if (!big) return; var n = now(), lp = window.LP && LP.on, kr = window.K && document.getElementById('lyCur');
     var a = document.getElementById(lp ? 'lpCur' : 'lyCur'), b = document.getElementById(lp ? 'lpNext' : 'lyNext'), k = n.k || (kr && K.k);
-    set('ttBigN', k ? esc(k.title) + '<small>' + esc(k.artist) + '</small>' : '노래를 틀면 판이 돌아가요');
+    set('ttBigN', k ? esc(k.title) + '<small>' + esc(k.artist) + (window.eraS && eraS(k) ? ' · ' + eraS(k) : '') + '</small>' : '노래를 틀면 판이 돌아가요');
     var show = (lp && lpLyWant()) || (!lp && kr); set('ttBigL', show && a ? a.innerHTML : ''); set('ttBigL2', show && b ? b.innerHTML : '');
     if (a) { var L = document.getElementById('ttBigL'); L.style.cssText = show ? a.style.cssText : ''; }
     var c = document.getElementById('ttBigB'); c.style.display = lp ? '' : 'none'; c.children[1].textContent = lp && LP.el && !LP.el.paused ? '⏸' : '▶';
