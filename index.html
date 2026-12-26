@@ -392,7 +392,7 @@ body.favHd .pkHd{display:inline-block;min-height:52px;padding:8px 26px;font-size
 <body>
 <script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=9"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 고른 곡 시작2</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 곡 이름 고침</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><button class="btn gold pkGo" onclick="pkGoTap()"></button><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn gold pkGo" onclick="pkGoTap()"></button><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -412,7 +412,7 @@ if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.j
 /* ---------- 목록 ---------- */
 var LIST = [];
 /* 가사가 없는 곡 (12월6일 기준) — 가사를 넣으면 이 기기에서 자동으로 빠짐 */
-var NOLYR = ["17FumW3jWyaFzOU8_zo0ARjRdCUXblDuF", "1A0AkptplsFECymcgIRpJVpRcE2g5spQp", "1CKu7OB8-gchDGagqwcMz44nVgxc1f9Zu", "1NR3cPvh9Lmf8fkeE4VwtK--SNOG6kQ-w", "1l1DKFpTmMtzK2G618feQMZmVL-ycB_JC"];
+var NOLYR = ["1CJUO9QKxazDOQNIEwjFhp4K8NFtsc2aP", "17FumW3jWyaFzOU8_zo0ARjRdCUXblDuF", "1A0AkptplsFECymcgIRpJVpRcE2g5spQp", "1CKu7OB8-gchDGagqwcMz44nVgxc1f9Zu", "1NR3cPvh9Lmf8fkeE4VwtK--SNOG6kQ-w", "1l1DKFpTmMtzK2G618feQMZmVL-ycB_JC"];
 var NLMODE = false;
 /* 💖 듣고싶은 — 서버(듣고싶은.json)에 저장해 모든 기기가 같이 씀. 서버에 아직 없으면 NEWSONG(12월12일 넣은 16곡)으로 시작 */
 var NEWSONG = ["1XvOIqiwAdaP8jxhcORpzO4WK6fcNBp-o", "12jV_eiz8d56Hqx7bS3Hx4KpjqaiZjkmI", "1QbCOjrfbY7xE-rpBc3yLXNiRmDVerIjG", "1-eTiExKE49mbgLb4lV4cms5Y_VvbjJRd", "1HBB1xoFkPRTSGwJCSm_n64Z-V5v1T9Sn", "14AF8fyEpC0ojDreSfi6fCC7al_AHa-RU", "1sN2Gmo79nyG7lf2O3RFrcQ3o7Q3_eZK9", "1PUEsaGLNAnuw9OS-TvGMTv3RzkzoWv6F", "134YM6bUNn_H-2umgcd268_fkH14U5lX9", "1K6-KvpRyJlQZ5PgJ7Wza_TMA_Tp6pUOm", "1iu87e1gVV9TGK57dzxih_46-O1Kk3-mb", "1ACCcaui11b8fAL3gkqrUjEbdXIFM4vmD", "1XIWRMMAIif8NNLN2iGAJdw9xVDrmoffg", "1YvZR-00BpRh5bP68n-PBJRooyhxBvYCp", "1EJOfFJx6zR13w9M1I9qSpxvSSnSW9gDu", "1zdXfF4yFGVgNXg14gCM9m3EWFuAA83R7"];
@@ -439,6 +439,8 @@ var META = {"1TSlf0rK0TmSJARw1sZmk4MdY6YWr611x": [2010, 1, 16384], "1-4-A_JGsv8r
 function lyDoneList(){ try { return JSON.parse(localStorage.getItem('lydone') || '[]'); } catch (e) { return []; } }
 /* 가사 없는 곡 — 서버에 실제로 가사가 있는지 물어보고, 있으면 목록에서 뺌 (12월25일) */
 try { if (localStorage.getItem('lyreset2') !== '1225') { localStorage.setItem('lydone', JSON.stringify(lyDoneList().filter(function(o){ return NOLYR.indexOf(o) < 0; }))); localStorage.setItem('lyreset2', '1225'); } } catch (e) {}
+/* 12월26일: '박상민 눈물잔'으로 잘못 들어 있던 곡이 박효신 노래였음 — 기기에 남은 눈물잔 가사를 한 번만 지움 */
+try { if (!localStorage.getItem('lyfix1226')) { var FX = '1CJUO9QKxazDOQNIEwjFhp4K8NFtsc2aP'; localStorage.removeItem('lyr_' + FX); localStorage.setItem('lydone', JSON.stringify(lyDoneList().filter(function(o){ return o !== FX; }))); localStorage.setItem('lyfix1226', '1'); } } catch (e) {}
 var NLSET = {}; NOLYR.forEach(function(o){ NLSET[o] = 1; });
 var NLCK = {}, NLSYNC = null, NLTOT = 0, NLN = 0;
 function lyReal(t){ return (String(t || '').replace(/\[[^\]\n]*\]/g, '').match(/[가-힣A-Za-z]/g) || []).length >= 20; }
@@ -523,8 +525,11 @@ function bookNo(k){
   if (!BOOKX) { BOOKX = {}; LIST.filter(function(x){ return !BOOKNO[x.orig]; }).sort(function(a, b){ return (a.made || '') < (b.made || '') ? -1 : (a.made || '') > (b.made || '') ? 1 : (a.orig < b.orig ? -1 : 1); }).forEach(function(x, i){ BOOKX[x.orig] = 933 + i; }); }
   return BOOKX[k.orig] || 0;
 }
-function bookNoS(k){ var n = bookNo(k); return n ? ('00' + n).slice(-3) : ''; }
-var HIDE = ['18K_m178B7ZQ58326Fn1PSHfjU5EKVbAO', '1uxAhtqh8QgjOnUglfizAU9GxxUoeAbiW', '1gjfGN70pOCXKsCfdaPbBW4aARgPteb13', '1feVFiT7ytMaRP8AdYn9J-ZAOdhlsfHmg',
+function bookNoS(k){ var n = bookNo(k); return n ? (n > 999 ? String(n) : ('00' + n).slice(-3)) : ''; }
+var HIDE = [
+  /* SG 워너비 내사람 — 166번과 같은 녹음이라 숨김 (12월26일) */
+  '14HSokSj5lg5SHKWOq1YsF8_D3D995LQF',
+  '18K_m178B7ZQ58326Fn1PSHfjU5EKVbAO', '1uxAhtqh8QgjOnUglfizAU9GxxUoeAbiW', '1gjfGN70pOCXKsCfdaPbBW4aARgPteb13', '1feVFiT7ytMaRP8AdYn9J-ZAOdhlsfHmg',
   /* 원곡 파일이 정리로 지워진 예전 반주 10곡 — 새로 만든 것으로 바뀜 */
   '1_PWGKhIxJVnmV8SIEYyXF6-2UqGWYl59', '1ysiTIRuJpVavCM5ob_dfv3wpOBfQnIuo', '1vJJTkdvqtLBiuzIlW-qjyCG2lYf3QY7n', '1YIv89WlSGGZpFAaKbytcSQpDTRWXHK4x', '1mbhdx12J7q2Bdl5EdRGWk_u1DffYx3Ks', '1WP4I9RjCKnwQEy4YjNKRrWLAJYF9jkC6', '1h-uqN4Lyu7huHjrGWsRrmG8tLiI9lRVg', '1ZneHcC4kDlKsqu1ybObf8pnDZ0AApF19', '1v17ZbYT4Gk4JYrHr2Ox4JyKaGHo6JTiI', '1qbMjj9qlEUjUX_7OJKSC1Xxtt3GdTqFS',
   /* 파일이 깨져 반주가 0초였던 Heartbreaker — 다른 파일로 다시 만듦 */
