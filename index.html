@@ -356,7 +356,7 @@ header .sub,header .sub *{color:#f6dfcb!important;text-shadow:0 1px 3px rgba(0,0
 @media (min-width:1200px){body.home .wrap{padding-left:52px;padding-right:52px}}
 header>div:first-child{min-width:0}header h1{white-space:normal}header h1 .tn{white-space:nowrap}
 header .hr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-.mook{font-family:"Grand Hotel","Segoe Script","Brush Script MT",cursive;font-size:24px;line-height:1;color:#ffe9bd;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.mook{user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:"Grand Hotel","Segoe Script","Brush Script MT",cursive;font-size:24px;line-height:1;color:#ffe9bd;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 /* 묶음 단추로 찾기 */
 @media (max-width:600px){header .hr{gap:5px}.mook{font-size:19px}}
 #iniBar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:28px 0 0;padding:14px 18px;background:linear-gradient(180deg,rgba(52,33,24,.95),rgba(36,22,16,.95));border:1px solid var(--pline);border-radius:14px;scroll-margin-top:10px}
@@ -375,9 +375,9 @@ header .sub span{opacity:.92!important}
 </style>
 </head>
 <body>
-<script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=8"></script>
+<script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=9"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 제목순서</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en">Made by Mook</span></div></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 무대4</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -585,6 +585,12 @@ function songFilter(q){
 var STARTMODE = false, INI = {by:'T', c:-1, s:'', more:false, subs:[]}, INIG = {
   T:[['가~귀','가'],['그','그'],['기·ㄲ','기'],['나','나'],['내','내'],['너','너'],['네~니','네'],['ㄷ','다'],['ㄹㅁ','라'],['바~벼','바'],['보~비','보'],['사랑','','사랑'],['사~세','사'],['소~시','소'],['아~야','아'],['어~예','어'],['오~유','오'],['이','이'],['ㅈ','자'],['ㅊ','차'],['ㅋㅌㅍ','카'],['하~혜','하'],['호~희','호'],['숫자·A~F','0'],['G~M','G'],['N~Z','N']],
   A:[['가~길','가'],['김광석','','김광석'],['김(가~민)','김'],['김(범~정)','김바'],['김(조~희)','김조'],['ㄴ','나'],['ㄷ','다'],['ㄹㅁ','라'],['바~버','바'],['박','','박'],['베~비','베'],['사~성','사'],['소~수','소'],['스~씨','스'],['아~양','아'],['어~예','어'],['오~윤','오'],['이(가~선)','이'],['이(소~승)','이소'],['이(예~희)','이시'],['인~임','익'],['장~제','자'],['조~진','조'],['ㅊㅋ','차'],['ㅌ','타'],['ㅍ','파'],['하~혜','하'],['호~휘','호'],['숫자·A~D','0'],['E~Q','E'],['R~Z','R']]};
+/* 인트로 '주인장' 문패는 주인 기기에서만: 'Made by Mook'을 이어서 다섯 번 누르면 이 기기에서 켜고 끔 (localStorage owner) */
+var OWNT = [];
+function ownTap(){ var n = Date.now(); if (n < (ownTap.w || 0)) return; OWNT = OWNT.filter(function(t){ return n - t < 4000; }); OWNT.push(n); if (OWNT.length < 5) return; OWNT = []; ownTap.w = n + 4000; var on = false;
+  try { on = localStorage.getItem('owner') !== '1'; if (on) localStorage.setItem('owner', '1'); else localStorage.removeItem('owner'); } catch (e) { on = false; }
+  var d = $('ownMsg'); if (!d) { d = document.createElement('div'); d.id = 'ownMsg'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:90;width:max-content;max-width:88vw;padding:16px 22px;border-radius:12px;background:#2a1b14;border:1px solid #e6bd66;color:#ffeccb;font-size:18px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.6)'; document.body.appendChild(d); }
+  d.textContent = on ? '이 기기에서는 인트로에 주인장 문패가 나옵니다' : '이 기기에서는 인트로에 주인장 문패가 나오지 않습니다'; d.style.display = ''; clearTimeout(ownTap.t); ownTap.t = setTimeout(function(){ d.style.display = 'none'; }, 5000); }
 function iniHead(x){ return String(x || '').replace(/^[^가-힣A-Za-z0-9]+/, ''); }
 /* 제목 순서는 띄어쓰기와 점·쉼표 같은 부호를 무시하고 글자 순서대로 (그대 떠난뒤 → 그대만 있다면 → 그대 발길) */
 function titleKey(x){ return iniHead(x).replace(/[\s.,…!?~'’‘`"“”\-]+/g, ''); }
