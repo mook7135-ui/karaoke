@@ -150,7 +150,7 @@ body:not(.home) .ttSide{display:none !important}
 @keyframes vpulse{50%{box-shadow:0 0 0 8px rgba(255,107,155,.25)}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Grand+Hotel&display=swap" rel="stylesheet">
 <style>
 /* 2026-12-26 새 단장: 벨벳 자주 + 황동 + 노래방책 종이 */
 :root{--bg:#24070f;--bg2:#3b0f1d;--card:#3a101d;--line:rgba(227,185,95,.28);--txt:#fff4df;--mut:#d8b9a8;--gold:#e6bd66;--gold2:#ffdf9c;--wine:#a5213c;--paper:#f8eed9;--pline:#c9ad6a;--ink:#2b1210;--ink2:#6b4a3c;--deep:#16040a;--disp:"Do Hyeon","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
@@ -355,9 +355,10 @@ header .sub,header .sub *{color:#f6dfcb!important;text-shadow:0 1px 3px rgba(0,0
 #fsBtn{background:#1d0d08}
 @media (min-width:1200px){body.home .wrap{padding-left:52px;padding-right:52px}}
 header>div:first-child{min-width:0}header h1{white-space:normal}header h1 .tn{white-space:nowrap}
-header h1 .mook{font-family:"Yellowtail","Segoe Script","Brush Script MT",cursive;font-size:.62em;color:#ffe9bd;margin-left:.22em;display:inline-block;transform:rotate(-4deg);white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.65)}
+header .hr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.mook{font-family:"Grand Hotel","Segoe Script","Brush Script MT",cursive;font-size:24px;line-height:1;color:#ffe9bd;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 /* 묶음 단추로 찾기 */
-@media (max-width:600px){header h1 .mook{font-size:.52em;margin-left:.05em}}
+@media (max-width:600px){header .hr{gap:5px}.mook{font-size:19px}}
 #iniBar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:28px 0 0;padding:14px 18px;background:linear-gradient(180deg,rgba(52,33,24,.95),rgba(36,22,16,.95));border:1px solid var(--pline);border-radius:14px;scroll-margin-top:10px}
 #iniBar .ib{font-family:inherit;font-size:19px;font-weight:700;min-height:48px;padding:4px 14px;border-radius:10px;border:1px solid rgba(201,173,106,.45);background:rgba(20,10,7,.55);color:#ffeccb;cursor:pointer;line-height:1.2}
 #iniBar .ib:hover{background:#4a3021}#iniBar .ib:focus-visible{outline:3px solid #ffdf9c;outline-offset:2px}
@@ -374,9 +375,9 @@ header .sub span{opacity:.92!important}
 </style>
 </head>
 <body>
-<script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=6"></script>
+<script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=7"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span> <span class="mook" lang="en">Made by Mook</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 무대</span></div></div><div class="sp"></div><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 무대2</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en">Made by Mook</span></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -1363,6 +1364,6 @@ home();
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="turntable.js?v=5"></script>
+<script src="turntable.js?v=6"></script>
 </body>
 </html>

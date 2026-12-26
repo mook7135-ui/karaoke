@@ -82,13 +82,12 @@
   })();
   // 앞면 이름판
   (function(){
-    var c = canvas(2048, 200), x = c.getContext('2d'), t = tex(c, 1), INK = '#ffd27a';
-    function plate(){ x.clearRect(0, 0, 2048, 200); x.fillStyle = INK; x.textBaseline = 'middle'; x.textAlign = 'left';
-      x.font = 'bold 118px ' + SERIF; var a = '음 악 다 방', w1 = x.measureText(a).width, f2 = '150px "Yellowtail","Segoe Script","Brush Script MT",cursive'; x.font = f2; var b = 'Made by Mook', w2 = x.measureText(b).width, x0 = (2048 - w1 - w2 - 70) / 2;
-      x.font = 'bold 118px ' + SERIF; x.fillText(a, x0, 108); x.font = f2; x.fillText(b, x0 + w1 + 70, 104);
-      var l = x0 - 60, r = x0 + w1 + w2 + 130; x.fillRect(l - 190, 98, 180, 4); x.fillRect(r + 10, 98, 180, 4); [l, r].forEach(function(p){ x.save(); x.translate(p, 100); x.rotate(PI / 4); x.fillRect(-9, -9, 18, 18); x.restore(); }); t.needsUpdate = true; }
-    plate(); try { document.fonts.load('150px "Yellowtail"', 'Made by Mook').then(function(){ plate(); }).catch(function(){}); } catch (e) {}
-    add(G, new T.PlaneGeometry(29, 29 * 200 / 2048), new T.MeshStandardMaterial({map:t, transparent:true, roughness:0.25, metalness:0.9, emissive:0xffc060, emissiveMap:t, emissiveIntensity:0.75}), 0, -2.95, (D - 1) / 2 + 0.03).castShadow = false;
+    function plate(px, w, X, paint){ var c = canvas(px, 160), x = c.getContext('2d'), t = tex(c, 1); function go(){ x.clearRect(0, 0, px, 160); x.fillStyle = '#ffd27a'; x.textBaseline = 'middle'; paint(x); t.needsUpdate = true; } go();
+      add(G, new T.PlaneGeometry(w, w * 160 / px), new T.MeshStandardMaterial({map:t, transparent:true, roughness:0.25, metalness:0.9, emissive:0xffc060, emissiveMap:t, emissiveIntensity:0.75}), X, -2.95, (D - 1) / 2 + 0.03).castShadow = false; return go; }
+    plate(1024, 14.5, 0, function(x){ x.font = 'bold 104px ' + SERIF; x.textAlign = 'center'; x.fillText('음 악 다 방', 512, 86);
+      x.fillRect(40, 78, 190, 4); x.fillRect(794, 78, 190, 4); [235, 789].forEach(function(p){ x.save(); x.translate(p, 80); x.rotate(PI / 4); x.fillRect(-9, -9, 18, 18); x.restore(); }); });
+    var mk = plate(640, 9.06, 16.1, function(x){ x.font = '104px "Grand Hotel","Segoe Script","Brush Script MT",cursive'; x.textAlign = 'right'; x.fillText('Made by Mook', 630, 84); });   // 오른쪽 끝, 똑바로 선 필기체
+    try { document.fonts.load('104px "Grand Hotel"', 'Made by Mook').then(mk).catch(function(){}); } catch (e) {}
   })();
 
   /* ---- 플래터 ---- */
