@@ -377,7 +377,7 @@ header .sub span{opacity:.92!important}
 <body>
 <script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=8"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 무대3</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en">Made by Mook</span></div></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 제목순서</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en">Made by Mook</span></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -519,7 +519,7 @@ function home(){
   if (!KEY) return keyView();
   $('view').innerHTML = '<div class="msg">노래 목록을 불러오는 중…</div>';
   Promise.all([api({api:'list'}), favLoad()]).then(function(rr){ var j = rr[0];
-    LIST = (j.list || []).filter(function(k){ return HIDE.indexOf(k.orig) < 0; }); var KC = new Intl.Collator('ko'); LIST.sort(function(a, b){ var ha = /^[가-힣]/.test((a.title||'').trim()) ? 0 : 1, hb = /^[가-힣]/.test((b.title||'').trim()) ? 0 : 1; return ha - hb || KC.compare((a.title||'').trim(), (b.title||'').trim()) || KC.compare(a.artist||'', b.artist||''); });
+    LIST = (j.list || []).filter(function(k){ return HIDE.indexOf(k.orig) < 0; }); var KC = new Intl.Collator('ko'), TK = {}; LIST.forEach(function(k){ TK[k.orig] = titleKey(k.title); }); LIST.sort(function(a, b){ var x = TK[a.orig], y = TK[b.orig], ha = iniKo(x.charAt(0)) ? 0 : 1, hb = iniKo(y.charAt(0)) ? 0 : 1; return ha - hb || KC.compare(x, y) || KC.compare(a.title||'', b.title||'') || KC.compare(a.artist||'', b.artist||''); });
     var h = '';
     if (!LIST.length) h += '<div class="panel note">아직 반주(MR)가 준비된 노래가 없어요. Claude에게 “○○ 노래 MR 만들어줘”라고 하세요.</div>';
     else {
@@ -586,6 +586,8 @@ var STARTMODE = false, INI = {by:'T', c:-1, s:'', more:false, subs:[]}, INIG = {
   T:[['가~귀','가'],['그','그'],['기·ㄲ','기'],['나','나'],['내','내'],['너','너'],['네~니','네'],['ㄷ','다'],['ㄹㅁ','라'],['바~벼','바'],['보~비','보'],['사랑','','사랑'],['사~세','사'],['소~시','소'],['아~야','아'],['어~예','어'],['오~유','오'],['이','이'],['ㅈ','자'],['ㅊ','차'],['ㅋㅌㅍ','카'],['하~혜','하'],['호~희','호'],['숫자·A~F','0'],['G~M','G'],['N~Z','N']],
   A:[['가~길','가'],['김광석','','김광석'],['김(가~민)','김'],['김(범~정)','김바'],['김(조~희)','김조'],['ㄴ','나'],['ㄷ','다'],['ㄹㅁ','라'],['바~버','바'],['박','','박'],['베~비','베'],['사~성','사'],['소~수','소'],['스~씨','스'],['아~양','아'],['어~예','어'],['오~윤','오'],['이(가~선)','이'],['이(소~승)','이소'],['이(예~희)','이시'],['인~임','익'],['장~제','자'],['조~진','조'],['ㅊㅋ','차'],['ㅌ','타'],['ㅍ','파'],['하~혜','하'],['호~휘','호'],['숫자·A~D','0'],['E~Q','E'],['R~Z','R']]};
 function iniHead(x){ return String(x || '').replace(/^[^가-힣A-Za-z0-9]+/, ''); }
+/* 제목 순서는 띄어쓰기와 점·쉼표 같은 부호를 무시하고 글자 순서대로 (그대 떠난뒤 → 그대만 있다면 → 그대 발길) */
+function titleKey(x){ return iniHead(x).replace(/[\s.,…!?~'’‘`"“”\-]+/g, ''); }
 function iniKo(c){ return c >= '가' && c <= '힣'; }
 function iniOf(x, by){ var h = iniHead(x), ko = iniKo(h.charAt(0)), G = INIG[by || INI.by], r = -1, i; if (!ko) h = h.toUpperCase();
   for (i = 0; i < G.length; i++) if (G[i][2] && h.indexOf(G[i][2]) === 0) return i;
