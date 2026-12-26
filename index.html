@@ -387,12 +387,30 @@ body.favHd .pkHd{display:inline-block;min-height:52px;padding:8px 26px;font-size
 @media (max-width:999px){body.pkFav #hBar{flex-wrap:wrap}body.pkFav #hBar .btn:not(.pkGo){display:block}body.pkFav #hBar .pkGo{order:-1;flex:1 0 100%;margin-left:-60px}body.home.pkFav:not(.lpOn){padding-bottom:160px}}
 @media (max-width:999px) and (max-height:640px){body.pkFav #hBar .btn:not(.pkGo){display:none}body.pkFav #hBar .pkGo{margin-left:0;flex:1}body.home.pkFav:not(.lpOn){padding-bottom:90px}}
 @media (max-width:600px){body.favHd .lhead{flex-wrap:wrap}body.favHd .pkHd{order:3;width:100%;margin:10px 0 0}}
+/* 2026-12-27 감성 발라드 50: 달밤 창가 LP 재킷 카드 */
+#balCard{--nite:#14203a;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 30px;margin:28px 0 0;padding:18px 26px 18px 18px;border-radius:14px;border:1px solid #6f7fa6;background:linear-gradient(100deg,#1b2a4a 0,#14203a 46%,#101829 100%);box-shadow:0 14px 30px rgba(0,0,0,.38);scroll-margin-top:10px}
+#balCard .bjk{position:relative;width:196px;height:132px;padding:0;border:0;background:none;cursor:pointer;display:block}
+#balCard .bjk svg{position:absolute;top:0;height:132px;width:132px;display:block}
+#balCard .blp{left:62px;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#balCard .bjk:hover .blp,#balCard.on .blp{transform:translateX(8px) rotate(40deg)}
+#balCard .bsl{left:0;border-radius:5px;box-shadow:5px 0 12px rgba(0,0,0,.5)}
+#balCard .bjk:focus-visible,#balCard .btn:focus-visible{outline:3px solid #ffdf9c;outline-offset:3px;border-radius:12px}
+#balCard h2{font-size:34px;line-height:1.15;margin:0;color:#fff1d2;text-align:left;text-shadow:none}
+#balCard p{margin:8px 0 0;font-size:18px;line-height:1.5;color:#d3dcf0;max-width:34em}
+#balCard .bbt{display:flex;flex-direction:column;gap:12px;min-width:236px}
+#balCard .bbt .btn{margin:0;width:100%;font-size:19px}
+#balCard .btn.soft{background:rgba(255,255,255,.06);border-color:#93a3c8;color:#eef3ff}
+#balCard .btn.soft:hover{background:rgba(255,255,255,.14)}
+#balCard.on{border-color:#ffdf9c;box-shadow:0 0 0 2px #ffdf9c,0 14px 30px rgba(0,0,0,.38)}
+@media (max-width:999px){#balCard{grid-template-columns:auto minmax(0,1fr);gap:16px 24px}#balCard .bbt{grid-column:1/-1;flex-direction:row;min-width:0}#balCard .bbt .btn{flex:1 1 0}}
+@media (max-width:600px){#balCard{padding:14px;gap:14px 16px;margin-top:20px}#balCard .bjk{width:122px;height:88px}#balCard .bjk svg{width:88px;height:88px}#balCard .blp{left:32px}#balCard h2{font-size:26px}#balCard p{font-size:16px;margin-top:4px;line-height:1.4}#balCard p span{display:none}#balCard .bbt{gap:8px}#balCard .bbt .btn{font-size:17px;padding:8px 6px}}
+@media (prefers-reduced-motion:reduce){#balCard .blp{transition:none}}
 </style>
 </head>
 <body>
 <script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=9"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월27일 곡 바꿈</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월27일 발라드 50</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><button class="btn gold pkGo" onclick="pkGoTap()"></button><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn gold pkGo" onclick="pkGoTap()"></button><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
@@ -432,6 +450,14 @@ function favEdit(add){
 }
 var FAVMODE = false;
 function songNew(){ NLMODE = false; fClear(); FAVMODE = true; songShow(isNew, '💖 듣고싶은'); }
+/* 🌙 감성 발라드 (12월27일): 2000년대 이후 노래 중 Claude가 고른 50곡. 넣거나 빼려면 BAL의 곡 번호(orig)만 고치면 됨 */
+var BAL = ["1ARoXpQEPUIciW0J28bNbA8bxuXd5qS2u", "1WMNcIYoVI0_HWZDl7yvbiJqnrEBLmDKR", "13g9TCBG8OGf4d9udAqXwGwfNkdPLZvpE", "16G_NQW6OEAOhbPCjnrkFKJA-a5GrRs6W", "1QccM2mzu4YZ2x2HlcqYjRbtrEkFkJBwL", "1_cdyyEODvCY6fItwVLHLsT7M3jLU3lie", "17KFrTz6O4UBpBRyiwZ0CCYMEUJnMgBMZ", "1cmNyKxbBpeQeZYHYK0TyxDl5UgsOfxxv", "15x-6AvJU94EOCqe2hAxNc91I11JP8dZW", "1LIv3btDc3xrXmD-b1RkXub6hvBl27BXQ", "1IvqUniZnoSt2zPbtWr29dFPIKamGI_OA", "1i7BdWPqMm38L980rm8AhDMY1XzGutMLv", "1gvQ80m27xq4hhihVvDoAjgGIShy0ek30", "1d3W_DSOuDaGZ9Oq-XHviztpOysLyr6QF", "1_Mnmcqy__WAiYdgRHn1e1XdrPQumHyqU", "1fnCWgWAXmjDZfDkWZQR2V6JfrMSYJiL0", "1Z0KsFxQsl6vFPdJJdQ76w4Du2jBggKi_", "1afV5hEWbIZXcy0d18lAXRJ-k2QQ6vpK-", "1wXg7C7638lLqOFOofxMlQZe3WM94Jatd", "1SRQf8KmIyzLvHigYS0iEcZA_-KFCXhyA", "12-vJGA3Nqh9ThbKBR_KfLVH6fqzvAKcp", "1pWysTvEc5dRKkT5-HqVSTJ6P_84uvTCN", "19SvlJYY4RuogLPN3dXN-u_ueBXjxlF_H", "1fRssE9nUSiEv6Gl9zzNSvlQvQGHHK276", "1s3r8XSNKI_4Yl4MYJA3N3mPQALf1u4GA", "1GF_Pfkzp3NyMB6iUCNCLq8DGVJcpUzrx", "14mCxCfr-QFaYPS1c_dXKzowxh6E_btnN", "1mbNylY091D9sR05K2ki4q8HvDNRHFcul", "14AD_KLNEvfct6fkqY76WS-uHyvCD2mz-", "18XwbEDFGma9lqNtEexb0sSjNO7Flt5EO", "1CURj5IvyVL3xb5Q9kTEKapMpraRCFfyF", "15OFjYPdbSc-pm1IDcQu7kzIi0qQacXYt", "1U_YxO_8FG3nH0lzL9yAE1Jqrqv-KvOfY", "1HqsvkMSGmv1WsOtkHpzGFj-acvXsofK4", "1YgzkrgWLFm1nanXy1hgeirFdWsagy0sc", "1aCd3oXX5X0bYedfnDEwnOU6RvOLAehmM", "1Bdbv1SghFwo7RN0UYp2g1bnsQn2RwwKL", "1hHQDBSCJ2FrCCatkMLx8_2hkaP48qLTB", "1TnhE7OCX2hh91Z_vlwwtbqGNMabsMNoO", "1sKhkzTKFx_a_iBV1EDgDFacvVCAVF9I2", "11zkObzqwgXsHHie7GnNnusboiMviJmwO", "15fmQl1q_BhN6MZ76u2UtKhtic-po96Xb", "1q_YBQcSGCR-6EgKGEECztHmyU5AIYXfn", "1Mzyqgj4JqcfuJn-a8I46WtZjR0aBG1Wv", "1jCbd7qhyV0QbuHtIjk6GxT7-V5JIS2yo", "18YH5JLJ3RYWAWgHevsF-PyUvwT4GK6d6", "1gS6RLgbG7oe5NyWliHdOlBOiHjQwA6Uz", "1IUXD1ECgcLCnuRIlFRpo3ieNUmo_Sy-q", "1_tcCsEHXAN5H8sqIPJAOPtNEOf05_hVp", "1ujnLZ8cXB2aQ4rTjVosYISuvHnM2Zfue"], BALMODE = false;
+function isBal(k){ return BAL.indexOf(k.orig) >= 0; }
+function balHtml(){ return "<section id=\"balCard\" aria-label=\"감성 발라드\"><button class=\"bjk\" onclick=\"songBal()\" aria-label=\"감성 발라드 노래 보기\"><svg class=\"blp\" viewBox=\"0 0 132 132\" aria-hidden=\"true\"><circle cx=\"66\" cy=\"66\" r=\"63\" fill=\"#0b0b10\"/><g fill=\"none\" stroke=\"#3a3d4c\" stroke-width=\"1\"><circle cx=\"66\" cy=\"66\" r=\"57\"/><circle cx=\"66\" cy=\"66\" r=\"51\"/><circle cx=\"66\" cy=\"66\" r=\"45\"/><circle cx=\"66\" cy=\"66\" r=\"39\"/><circle cx=\"66\" cy=\"66\" r=\"33\"/></g><path d=\"M66 66 118 30A63 63 0 0 1 127 51Z\" fill=\"#fff\" opacity=\".1\"/><path d=\"M66 66 14 102A63 63 0 0 1 5 81Z\" fill=\"#fff\" opacity=\".1\"/><circle cx=\"66\" cy=\"66\" r=\"22\" fill=\"#e6bd66\"/><circle cx=\"66\" cy=\"66\" r=\"15\" fill=\"none\" stroke=\"#8a6226\"/><circle cx=\"66\" cy=\"66\" r=\"3\" fill=\"#14203a\"/></svg><svg class=\"bsl\" viewBox=\"0 0 132 132\" aria-hidden=\"true\"><defs><linearGradient id=\"bg1\" x2=\"0\" y2=\"1\"><stop stop-color=\"#1d2f59\"/><stop offset=\".62\" stop-color=\"#4a5488\"/><stop offset=\"1\" stop-color=\"#a87a86\"/></linearGradient></defs><rect width=\"132\" height=\"132\" fill=\"url(#bg1)\"/><circle cx=\"90\" cy=\"38\" r=\"27\" fill=\"#ffe9b8\" opacity=\".13\"/><circle cx=\"90\" cy=\"38\" r=\"17\" fill=\"#ffe9b8\"/><g fill=\"#fff3d6\"><circle cx=\"22\" cy=\"20\" r=\"1.4\"/><circle cx=\"44\" cy=\"36\" r=\"1\"/><circle cx=\"60\" cy=\"16\" r=\"1.2\"/><circle cx=\"30\" cy=\"54\" r=\"1\"/><circle cx=\"117\" cy=\"68\" r=\"1.1\"/></g><path d=\"M0 93q22-15 46-6t44-3 42 1v47H0z\" fill=\"#26325a\"/><path d=\"M0 108q30-10 62-3t70-5v32H0z\" fill=\"#131b33\"/><g fill=\"#ffd98a\"><rect x=\"26\" y=\"99\" width=\"4\" height=\"5\"/><rect x=\"33\" y=\"99\" width=\"4\" height=\"5\"/><rect x=\"99\" y=\"96\" width=\"4\" height=\"5\"/></g><rect x=\".5\" y=\".5\" width=\"131\" height=\"131\" fill=\"none\" stroke=\"#fff\" opacity=\".22\"/></svg></button><div><h2>감성 발라드 <span id=\"balN\"></span></h2><p>2000년대부터 지금까지, 부드럽고 감미로운 노래만 골랐어요.<span> 성시경, 박효신, 김동률, 나얼, 폴킴, 멜로망스 노래가 들어 있어요.</span></p></div><div class=\"bbt\"><button class=\"btn gold\" onclick=\"balPlay()\">▶ 50곡 모두 듣기</button><button class=\"btn soft\" onclick=\"songBal()\">한 곡씩 고르기</button></div></section>".replace('id="balN">', 'id="balN">' + LIST.filter(isBal).length + '곡'); }
+function songBal(stay){ NLMODE = false; FAVMODE = false; fClear(); NOSCROLL = !!stay; songShow(isBal, '🌙 감성 발라드'); NOSCROLL = false; if (!stay && $('sMsg')) { var y = $('sMsg').parentNode.getBoundingClientRect().top + scrollY - 14; setTimeout(function(){ scrollTo({top:y, behavior:'smooth'}); }, 0); } }
+function balPlay(){ var a = []; LIST.forEach(function(k, i){ if (isBal(k)) a.push(i); }); if (!a.length) return; lpPlay(a, '감성 발라드'); LP.bal = true; pkGoShow(); }
+function balOn(v){ BALMODE = v; var c = $('balCard'); if (c) c.classList.toggle('on', v); }
+function pkHdTap(){ if (BALMODE) balPlay(); else favPlay(); }
 /* 곡별 시대(10년 단위)·장르(번호 묶음) */
 var GEN = ["발라드", "댄스", "락·밴드", "힙합", "R&B·소울", "포크·통기타", "트로트", "인디·어쿠스틱", "OST", "팝송", "클래식", "재즈", "샹송", "뉴에이지·연주곡", "영화음악·뮤지컬", "동요", "캐롤", "발레", "팝페라"];
 var MOODS = ["비 오는 날", "겨울·눈", "봄", "여름·바다", "가을", "사랑·설렘", "이별·슬픔", "추억·그리움", "신나는", "잔잔한·휴식", "카페", "드라이브·여행", "아침", "밤·새벽", "응원·희망", "위로", "축하·결혼", "가족", "우정", "술 한잔", "크리스마스", "태교·아이", "집중·공부"];
@@ -537,6 +563,7 @@ var HIDE = [
   /* 파일이 깨져 반주가 0초였던 Heartbreaker — 다른 파일로 다시 만듦 */
   '1CTlwB4ERCU_WyPZZx9T2yK8PkyIUr5Rv', '1mRKNcYX6IY6g8wOQYBKdEOnJ1N6_FgZ1', '1WBqE1LfwUSNx0LBqDjICF82v4ullEdDR', '1nbJKYl-xY-usAxjFBgjaC-PdhHqW2pq6', '1tyArcLIg9ZfCaAeA0_22k_tIOX_AlGBP', '1I88s6lNN-EbSzc3-NrCWSBcmxR6RIiLz', '14JDSfukcTISl--cB1PZ0tR72xALU_0Eq', '1w-PF6F3zocxgC4V8OVh89OoNxpknIRc-', '1igZdq1irGbrMOnZtBZGLlQhzLm8A1PBx', '1nIu3ji8UICpLzmmfLgKkrDsyp08g1kD-', '1NEIscvDAplHB56Mc5GZN33Ha2Ap_rDEs', '1y2ft84rrgraQV3GcMSPyzZOogW5xzEax', '1V3ubN5Kt89RfepCmL9KV_-Pvs5xz40jd', '1rsXOZpPHcamX82cqqdAYcyroxCNApuI5', '1FiMRklZZPnjip0VzfBQYybQ1SbvKQ1u_', '16V8TN4U9yw_KU6v9h8H2OB2dxyASybq7', '1DkWLem8_KJwoROCkTyaCua0w_15FiXP4', '1lmcxSLfY9GtSaxgdVf6VDWChnhW__YgE', '1-T1oY3hJ-qMze5HnLaZQJoTxij2BcFCX'];
 function home(){
+  var balKeep = BALMODE && !document.body.classList.contains('home');   // 발라드 목록에서 고른 노래를 부르고 돌아오면 그 목록 그대로
   kStopAll(); mtStop();
   if (!KEY) return keyView();
   $('view').innerHTML = '<div class="msg">노래 목록을 불러오는 중…</div>';
@@ -562,21 +589,21 @@ function home(){
         '</div><div class="sbtns">' +
           '<button class="btn gold" onclick="songFilter()">🔍 찾기</button><button class="btn soft" onclick="songAll()">전체 보기</button>' +
           '<button class="btn soft" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn gold" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn soft" id="favBtn" onclick="songNew()">💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn soft" onclick="songLatest()">🆕 최신가요 (' + LIST.filter(isLatest).length + '곡)</button>' + '<button class="btn soft sfull" id="nlBtn" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
-        '</div><div class="msg" id="pfBox"></div></div><div id="ttSlot"></div></div><div id="iniBar" aria-label="첫 글자로 찾기"></div><div class="lhead"><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><button class="btn gold pkHd" onclick="favPlay()"></button><span class="note">⬆ 표시는 그 노래에서 가장 높은 음이에요</span></div><div class="msg" id="pickMsg"></div>';
+        '</div><div class="msg" id="pfBox"></div></div><div id="ttSlot"></div></div>' + balHtml() + '<div id="iniBar" aria-label="첫 글자로 찾기"></div><div class="lhead"><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><button class="btn gold pkHd" onclick="pkHdTap()"></button><span class="note">⬆ 표시는 그 노래에서 가장 높은 음이에요</span></div><div class="msg" id="pickMsg"></div>';
       h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">' + (isNew(k) ? '💖' : '🎵') + '</div><b class="bno">' + bookNoS(k) + '</b><div class="nm"><span class="tt1">' + esc(k.title) + '</span></div><div class="ln"><span class="ct">' + esc(k.artist) + '</span>' + eraTag(k) + hiCard(k) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
       MICROW + '<div class="meter"><i id="mtBar"></i></div><div class="msg" id="mtMsg"></div><div class="bar"><button class="btn ghost" id="mtBtn" onclick="mtToggle()">🎙 마이크 시험 시작</button></div></div>';
     h += '<div class="panel note">· <b>이어폰</b>을 끼고 부르면 점수가 훨씬 정확해요 (스피커 반주 소리가 마이크로 들어가면 헷갈려요).<br>· 남자가 여자 노래를 한 옥타브 낮게 불러도 같은 음으로 쳐 줘요.<br>· “녹음도 저장”을 켜 두면 구글 드라이브 <b>MusicSalon › 노래방(MR) › 녹음</b>에 저장돼요.</div>';
     $('view').innerHTML = h; fillMicsIfAllowed(); pickShow(); pfShow(); document.body.classList.add('home'); var tb = $('ttBox'), sl = $('ttSlot'); if (tb && sl) { sl.appendChild(tb); window.dispatchEvent(new Event('resize')); } setTimeout(pfStart, 3000);
-    if (NLMODE && $('songGrid')) songNoLyr(); else songStart();
+    if (NLMODE && $('songGrid')) songNoLyr(); else if (balKeep && $('songGrid')) songBal(true); else songStart();
   }).catch(function(e){
     if (String(e.message) == 'key') { try { localStorage.removeItem('kk'); } catch (x) {} KEY = ''; return keyView('열쇠가 맞지 않아요. 다시 넣어 주세요.'); }
     $('view').innerHTML = '<div class="panel note">노래 목록을 불러오지 못했어요 (' + esc(e.message) + '). 인터넷 연결을 확인하고 <button class="btn ghost" onclick="home()">다시 시도</button></div>';
   });
 }
 function sNorm(x){ return String(x || '').toLowerCase().replace(/[\s()\[\]'".,!?~\-]/g, ''); }
-function songShow(test, label){ STARTMODE = false; setTimeout(pkGoShow, 0);
+function songShow(test, label){ STARTMODE = false; balOn(test === isBal); setTimeout(pkGoShow, 0);
   var g = $('songGrid'); if (!g) return; var n = 0;
   Array.prototype.forEach.call(g.children, function(c){ var ok = test(LIST[+c.dataset.i]); c.style.display = ok ? '' : 'none'; if (ok) n++; });
   $('sMsg').textContent = n ? label + ' ' + n + '곡' : label + ' — 찾는 노래가 없어요. 글자를 줄여서 다시 찾아 보세요.';
@@ -650,7 +677,7 @@ function iniShow(){ iniOrder(INI.by === 'A'); iniDraw(); var u = INI.s ? INI.sub
   var g = $('songGrid').getBoundingClientRect().top; if (INI.s || !INI.subs.length) { if (g > innerHeight * .55 || g < 60) scrollTo({top:g + scrollY - 92, behavior:'smooth'}); return; } iniGo(); }
 function iniGo(f){ var t = $('iniBar').getBoundingClientRect().top; if (f || t < 0 || t > innerHeight * .45) scrollTo({top:Math.max(0, t + scrollY - 10), behavior:'smooth'}); }
 function songStart(){ NLMODE = false; FAVMODE = false; fClear(); if (!$('songGrid')) return; var n = LIST.filter(isNew).length; NOSCROLL = true; songShow(isNew, '💖 듣고싶은'); NOSCROLL = false; STARTMODE = true; if (!n) $('sMsg').textContent = '위에서 노래를 찾거나 묶음 단추를 눌러 주세요'; }
-function songAll(){ STARTMODE = false; setTimeout(pkGoShow, 0); NLMODE = false; FAVMODE = false; fClear(); var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
+function songAll(){ STARTMODE = false; balOn(false); setTimeout(pkGoShow, 0); NLMODE = false; FAVMODE = false; fClear(); var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
 function keyView(err){
   $('view').innerHTML = '<div class="panel"><b style="font-size:20px">🔑 열쇠가 필요해요</b><div class="note">Claude가 알려 준 노래방 열쇠를 넣어 주세요. 한 번 넣으면 이 기기에서는 다시 묻지 않아요.</div>' +
     (err ? '<div class="note" style="color:var(--bad)">' + esc(err) + '</div>' : '') +
@@ -977,12 +1004,12 @@ function pkNeed(){ return PICK.on && PICK.set.length > 0 && (!(LP.on && LP.fromP
 /* 💖 듣고싶은 화면(첫 화면 포함)에서도 같은 금색 단추로 바로 시작 */
 function favNeed(){ return !PICK.on && !!$('songGrid') && (FAVMODE || STARTMODE) && LIST.some(isNew); }
 function pkGoShow(){
-  var pick = pkNeed(), fav = !pick && favNeed(), low = pick || (fav && (!LP.on || (FAVMODE && !LP.fav))), n = pick ? PICK.set.length : fav ? LIST.filter(isNew).length : 0, t = '▶ 고른 곡 시작하기 (' + n + '곡)';
+  var pick = pkNeed(), bal = !pick && !PICK.on && BALMODE && !!$('songGrid'), fav = bal || (!pick && favNeed()), low = pick || (bal ? !(LP.on && LP.bal) : fav && (!LP.on || (FAVMODE && !LP.fav))), n = pick ? PICK.set.length : bal ? LIST.filter(isBal).length : fav ? LIST.filter(isNew).length : 0, t = bal ? '▶ 발라드 ' + n + '곡 모두 듣기' : '▶ 고른 곡 시작하기 (' + n + '곡)';
   document.body.classList.toggle('pkOn', low); document.body.classList.toggle('pkFav', low && fav); document.body.classList.toggle('favHd', fav);
   if (low) Array.prototype.forEach.call(document.querySelectorAll('.pkGo'), function(b){ b.textContent = t; });
   if (fav) Array.prototype.forEach.call(document.querySelectorAll('.pkHd'), function(b){ b.textContent = t; });
 }
-function pkGoTap(){ if (pkNeed()) lpPlayPicked(); else favPlay(); }
+function pkGoTap(){ if (pkNeed()) lpPlayPicked(); else pkHdTap(); }
 function favPlay(){
   var a = []; LIST.forEach(function(k, i){ if (isNew(k)) a.push(i); }); if (!a.length) return;
   lpPlay(a, '듣고싶은'); LP.fav = true; pkGoShow();
@@ -1016,7 +1043,7 @@ function lpPick(k, on){   // 골라서 듣기: 다 들은 노래는 고른 표�
   var c = lpCard(k); if (c) c.classList.toggle('pick', on); pickShow();
 }
 function lpPlay(idx, label){
-  kStopAll(); mtStop(); LP.fromPick = false; LP.fav = false; setTimeout(pkGoShow, 0);
+  kStopAll(); mtStop(); LP.fromPick = false; LP.fav = false; LP.bal = false; setTimeout(pkGoShow, 0);
   LP.list = idx.map(function(i){ return LIST[i]; }); LP.label = label || ''; LP.pos = 0; LP.on = true; LP.next = null; LP.pre = {}; LP.chain = null;
   if (LP.shuffle) lpShuffleList();
   if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = lpEnded; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.getAttribute('src')) lpBad('err'); }; LP.el.onplaying = function(){ LP.ok = LP.seq; LP.st = ''; lpShow(); lpLyTick(); }; }
@@ -1136,7 +1163,7 @@ function lpGo(d){
 }
 function lpToggle(){ if (!LP.el) return; if (LP.done) return lpRestart(); if (LP.el.paused) { LP.blocked = false; LP.el.play().catch(function(){}); } else LP.el.pause(); lpShow(); lpLyTick(); }
 function lpShuf(){ LP.shuffle = !LP.shuffle; if (LP.shuffle) { lpShuffleList(); LP.next = null; LP.pre = {}; LP.chain = null; lpPre(); } lpShow(); }
-function lpStop(){ LP.on = false; LP.fromPick = false; LP.fav = false; setTimeout(function(){ lpMark(); pickShow(); }, 0); LP.pre = {}; LP.chain = null; LP.seq++; clearTimeout(LP.wd); LP.ly = null; document.body.classList.remove('lpLyOn'); if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
+function lpStop(){ LP.on = false; LP.fromPick = false; LP.fav = false; LP.bal = false; setTimeout(function(){ lpMark(); pickShow(); }, 0); LP.pre = {}; LP.chain = null; LP.seq++; clearTimeout(LP.wd); LP.ly = null; document.body.classList.remove('lpLyOn'); if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
 function lpSeek(v){ if (LP.el && LP.el.duration) { LP.el.currentTime = LP.el.duration * v / 1000; var c = $('lpCur'); if (c) c.dataset.li = '-'; lpLyTick(); } }
 function lpTick(){ var s = $('lpSeek'), t = $('lpTime'); if (!s || !LP.el || !LP.el.duration) return; s.value = Math.round(LP.el.currentTime / LP.el.duration * 1000); t.textContent = fmt(LP.el.currentTime) + ' / ' + fmt(LP.el.duration); }
 function lpShow(){
