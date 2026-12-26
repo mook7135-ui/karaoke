@@ -312,12 +312,26 @@ body.lpOn #pickMsg{position:static}
 @media (max-height:640px){body:not(.home) header{display:none}}
 @media (max-height:480px) and (min-width:600px){h2.kt{font-size:28px;margin:8px 0 2px}.kmode{margin:6px 0 8px}.btn.big{min-height:46px}#lyBox{min-height:120px;padding:10px}.lycur{font-size:32px}.lynext{font-size:20px;margin-top:4px}#pickMsg:not(:empty){position:static}}
 
+
+/* 2026-12-26 색 대비 낮춤: 목록과 입력 칸을 바탕과 같은 자주색 계열로 */
+#songGrid.grid{background:#4a1a29;box-shadow:0 0 0 5px #35101c,0 0 0 6px #a98545,0 16px 34px rgba(0,0,0,.35)}
+#songGrid .card{color:#fff1d8;border-right-color:rgba(201,173,106,.6);border-bottom-color:rgba(201,173,106,.6)}
+#songGrid .card:hover{background:#5c2334}
+#songGrid .bno{color:#f0c56c}
+#songGrid .ct{color:#e3c3b0}
+#songGrid .hic{color:#ffb98a}
+#songGrid .era{background:rgba(255,255,255,.10);color:#f3dfca}
+#songGrid .e1970{background:rgba(196,200,90,.20);color:#e3e6a0}#songGrid .e1980{background:rgba(240,165,70,.22);color:#ffd49a}#songGrid .e1990{background:rgba(110,175,220,.22);color:#bfe0f5}#songGrid .e2000{background:rgba(175,140,225,.24);color:#dfcdf8}#songGrid .e2010{background:rgba(90,190,150,.22);color:#b5ead2}#songGrid .e2020{background:rgba(240,120,150,.24);color:#ffc7d4}
+#songGrid .card.pick{background:#7a5320;box-shadow:inset 5px 0 0 #ffdf9c}#songGrid .card.pick .nm::before{color:#ffdf9c}
+#songGrid .card.now{background:#1d5a4b;box-shadow:inset 5px 0 0 #7ff0cf}#songGrid .card.now .nm::before{color:#a5f5de}
+input[type=text],textarea{background:#54202f;color:#fff4df;box-shadow:inset 0 2px 5px rgba(0,0,0,.3)}
+input[type=text]::placeholder,textarea::placeholder{color:#d9b7a6}
 </style>
 </head>
 <body>
 <script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=5"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 새 단장</span></div></div><div class="sp"></div><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1>음악다방 노래방</h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 색 부드럽게</span></div></div><div class="sp"></div><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button></header>
   <div id="view"></div>
   <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
