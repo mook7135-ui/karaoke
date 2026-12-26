@@ -16,6 +16,14 @@
     '#intro .inGo,#intro .inSnd{display:none;position:absolute;left:50%;bottom:calc(5vh + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:99px;background:linear-gradient(180deg,#fff,#ffdcd2 60%,#f3b3ad);color:#6b1f35;box-shadow:0 8px 30px rgba(0,0,0,.55),0 0 30px rgba(255,170,165,.45);font-size:' + Math.round(23 * BIG) + 'px;padding:20px 34px}#intro.wait .inGo,#intro.mute .inSnd{display:block}' +
     '#intro .inPic{position:absolute;inset:0;background-position:center;background-size:contain;background-repeat:no-repeat;opacity:0;transition:opacity .5s}#intro.pic .inPic{opacity:1}#intro.on .inPic{opacity:0}' +
     '#intro.p{background:#0e060a}#intro.p video,#intro.p canvas,#intro.p .inPic{height:auto;width:min(100%,calc(100vh * .5625));aspect-ratio:9/16;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}' +
+    /* 단추 자리: 글씨와 겹치지 않게 (2026-12-27). 가로판은 오른쪽 위에 세로로, 세로판은 맨 아래 한 줄로 둔다. 바꾸면 여러 화면 크기에서 겹침을 다시 확인할 것 */
+    '#intro .inSkip,#intro .inSnd{box-sizing:border-box;height:' + Math.round(46 * (O.big ? 1.13 : 1)) + 'px;padding:0 ' + (O.big ? 14 : 15) + 'px;font-size:' + Math.round(17 * BIG) + 'px;border-radius:14px}' +
+    '#intro .inSnd{left:auto;transform:none;bottom:auto;right:calc(14px + env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top))}' +
+    '#intro .inGo{left:auto;transform:none;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}' +
+    '#intro.p .inSkip{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}' +
+    '#intro.p .inSnd{top:auto;right:auto;left:calc(14px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}' +
+    '#intro.p .inGo{right:auto;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom))}' +
+    '@media (max-height:500px){#intro .inGo{font-size:20px;padding:15px 22px}}' +
     'body.introOn{overflow:hidden}' +
     '#inBtn{white-space:nowrap;padding:12px 16px;font-size:17px}body:not(.home) #inBtn{display:none}@media (max-width:700px){#inBtn span{display:none}#inBtn{padding:10px 12px;font-size:22px}}';
   document.head.appendChild(css);
