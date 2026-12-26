@@ -1,4 +1,4 @@
-/* 음악다방 황금 턴테이블 (three.js r128) — 단위: cm, 상판 윗면 y=0 */
+/* Vinyl Lounge 황금 턴테이블 (three.js r128) — 단위: cm, 상판 윗면 y=0 */
 (function(){
   var box = document.getElementById('ttBox'), cv = document.getElementById('tt3c');
   if (!box || !cv || !window.THREE) return;
@@ -80,11 +80,12 @@
     var m = new T.MeshPhysicalMaterial({map:tex(c, 1), roughness:1, metalness:1, roughnessMap:mt, metalnessMap:mt, clearcoat:0.8, clearcoatRoughness:0.06});
     var top = add(G, g, m, 0, 0.012, 0, -PI / 2); top.castShadow = false;
   })();
+  var VLOGO = 'M26 12H66L92 -72H56L46 -21L36 -72H0ZM95.2 -37 122.7 -35V-53H95.2ZM95.2 12H122.7V-33H95.2ZM127.9 12H155.4V-53H127.9ZM156.4 -48.3 158.4 -26.3C162.3 -28.4 164.5 -29.2 166.3 -29.2C169 -29.2 169.9 -28.1 169.9 -24.7V12H197.4V-30.8C197.4 -47.9 191.9 -55 177.6 -55C170.6 -55 161.5 -52.1 156.4 -48.3ZM200.6 -53 225.4 12.3 218.1 30H245.6L276.1 -53H246.1L238.4 -16.5L230.6 -53ZM279.3 12H306.8V-72H279.3ZM405.2 -17H367.2V-72H333.2V12H405.2ZM448.4 14C471.9 14 487.4 0.2 487.4 -20.5C487.4 -41.2 471.9 -55 448.4 -55C425.5 -55 410.2 -41.9 409.4 -22.1L437.5 -20.1C437.6 -27 442.2 -31 448.4 -31C455.1 -31 459.4 -26.8 459.4 -20.6C459.4 -14.4 455.1 -10 448.4 -10C442.2 -10 438.1 -13.7 437.5 -19.1H409.4C410.1 0.8 425.4 14 448.4 14ZM561.1 -53H533.6V12H561.1ZM491.6 -10.2C491.6 6.9 497.1 14 511.4 14C518.4 14 527.5 11.1 532.6 7.3L530.6 -14.7C526.7 -12.6 524.5 -11.8 522.7 -11.8C520 -11.8 519.1 -12.9 519.1 -16.3V-53H491.6ZM566.3 12H593.8V-53H566.3ZM594.8 -48.3 596.8 -26.3C600.7 -28.4 602.9 -29.2 604.7 -29.2C607.4 -29.2 608.3 -28.1 608.3 -24.7V12H635.8V-30.8C635.8 -47.9 630.3 -55 616 -55C609 -55 599.9 -52.1 594.8 -48.3ZM693.5 -53V-30.5C693.5 -22.4 689.4 -18.7 680.7 -18.7C672.5 -18.7 668 -21.2 668 -25.7C668 -30.9 673.8 -33.9 683.8 -33.9H689.5L692.5 -53.1C684.4 -54.6 680.8 -55 673.7 -55C652.5 -55 640 -44.1 640 -25.8C640 -7.5 652.7 4.8 671.7 4.8C681.2 4.8 688.8 2.4 693.5 -2.1V0.4C693.5 5.8 686.9 9 675.6 9C666.8 9 660.6 7.9 651.3 4.8L648.3 25.3C657 29.1 669.9 31 684.4 31C709.9 31 721 20.1 721 -5V-53ZM754.2 -15.1H801.2V-20.4C801.2 -43 788.4 -55 764.2 -55C740.7 -55 725.2 -41.3 725.2 -20.6C725.2 1.2 739.6 14 764.2 14C778.7 14 789.9 11.2 798.7 5.2L793.7 -13.1C780.2 -9.8 773.4 -8.9 765.7 -8.9C758.8 -8.9 754.2 -11.2 754.2 -15.1ZM754.5 -27.3C754.5 -31 759.2 -33.5 764.7 -33.5C770.2 -33.5 774.9 -31 774.9 -27.3Z';   // Vinyl Lounge 글자 모양(Partial Sans KR 윤곽, 가로 804 · 기준선 y=0)
   // 앞면 이름판
   (function(){
     function plate(px, w, X, paint){ var c = canvas(px, 160), x = c.getContext('2d'), t = tex(c, 1); function go(){ x.clearRect(0, 0, px, 160); x.fillStyle = '#ffd27a'; x.textBaseline = 'middle'; paint(x); t.needsUpdate = true; } go();
       add(G, new T.PlaneGeometry(w, w * 160 / px), new T.MeshStandardMaterial({map:t, transparent:true, roughness:0.25, metalness:0.9, emissive:0xffc060, emissiveMap:t, emissiveIntensity:0.75}), X, -2.95, (D - 1) / 2 + 0.03).castShadow = false; return go; }
-    plate(1024, 14.5, 0, function(x){ x.font = 'bold 104px ' + SERIF; x.textAlign = 'center'; x.fillText('음 악 다 방', 512, 86);
+    plate(1024, 14.5, 0, function(x){ x.save(); x.translate(512 - 804 * .31, 100); x.scale(.62, .62); x.fill(new Path2D(VLOGO)); x.restore();
       x.fillRect(40, 78, 190, 4); x.fillRect(794, 78, 190, 4); [235, 789].forEach(function(p){ x.save(); x.translate(p, 80); x.rotate(PI / 4); x.fillRect(-9, -9, 18, 18); x.restore(); }); });
     var mk = plate(640, 9.06, 16.1, function(x){ x.font = '104px "Grand Hotel","Segoe Script","Brush Script MT",cursive'; x.textAlign = 'right'; x.fillText('Made by Mook', 630, 84); });   // 오른쪽 끝, 똑바로 선 필기체
     try { document.fonts.load('104px "Grand Hotel"', 'Made by Mook').then(mk).catch(function(){}); } catch (e) {}
@@ -136,7 +137,7 @@
     for (var i = 0; i < 72; i++) { var u = i * PI / 36; x.lineWidth = 3; x.beginPath(); x.moveTo(512 + Math.cos(u) * 455, 512 + Math.sin(u) * 455); x.lineTo(512 + Math.cos(u) * 478, 512 + Math.sin(u) * 478); x.stroke(); }
     x.textAlign = 'center'; x.textBaseline = 'middle';
     function f(s, y, px, w, st){ do { x.font = (st || 'bold ') + px + 'px ' + SERIF; px -= 2; } while (x.measureText(s).width > w && px > 20); x.fillText(s, 512, y); }
-    f('음악다방', 190, 96, 520); f('MUSIC  CAFÉ', 268, 36, 520); f(t || '세상에 없는 음악다방', 740, 74, 660); f(a || 'STEREO · 33⅓', 822, 50, 520);
+    x.save(); x.translate(512 - 804 * .33, 214); x.scale(.66, .66); x.fill(new Path2D(VLOGO)); x.restore(); f('바이닐 라운지 노래방', 272, 40, 520); f(t || '오늘은 당신이 부를 차례', 740, 74, 660); f(a || 'STEREO · 33⅓', 822, 50, 520);
     x.font = 'bold 34px ' + SERIF; x.fillText('SIDE A', 250, 512); x.fillText('33⅓', 774, 512); lt.needsUpdate = true;
   }
   label();
