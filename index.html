@@ -372,14 +372,24 @@ header .hr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap
 header .sub span{opacity:.92!important}
 #kMsg:not(:empty){background:rgba(28,15,10,.84);border-radius:12px;padding:10px 16px}
 #ttSlot .ttName{text-shadow:0 1px 3px #1c060b}
+
+/* 2026-12-26 고른 곡 시작하기: 맨 아래 큰 단추 */
+.pkGo{display:none}
+body.pkOn #hBar .btn.gold.pkGo,body.pkOn #lpBar .btn.gold.pkGo{background:linear-gradient(180deg,#ffe3a6,#e6bd66 55%,#c9973f);color:#2c0913;border:1px solid #ffdf9c;box-shadow:0 3px 0 #8a6226,0 8px 18px rgba(0,0,0,.45);text-shadow:none}
+body.pkOn #hBar .pkGo{display:block;order:9;margin-left:auto;min-height:56px;padding:8px 34px;font-size:22px;font-weight:800;white-space:nowrap}
+body.pkOn #lpBar .pkGo{display:block;width:100%;max-width:1100px;margin:0 auto 10px;min-height:52px;font-size:20px;font-weight:800}
+body.pkOn.lpOn{padding-bottom:200px}body.pkOn.lpOn.lpLyOn{padding-bottom:370px}
+@media (min-width:1000px){body.pkOn #hBar .pkGo{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0}}
+@media (max-width:999px){body.pkOn #hBar .btn:not(.pkGo){display:none}body.pkOn #hBar .pkGo{flex:1;margin:0}}
+@media (max-width:600px){body.pkOn #hBar .pkGo{font-size:20px;padding:8px 10px}.pkTop{display:none}}
 </style>
 </head>
 <body>
 <script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=9"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 무대4</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 고른 곡 시작</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
   <div id="view"></div>
-  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
+  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><button class="btn gold pkGo" onclick="lpPlayPicked()"></button><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn gold pkGo" onclick="lpPlayPicked()"></button><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
@@ -950,10 +960,22 @@ function pickAll(){
   pickShow();
 }
 function pickToggle(){ PICK.on = !PICK.on; if (!PICK.on) { PICK.set = []; Array.prototype.forEach.call(document.querySelectorAll('#songGrid .card.pick'), function(c){ c.classList.remove('pick'); }); } pickShow(); }
+/* 고른 곡 시작하기: 곡을 하나라도 고르면 화면 맨 아래에 큰 단추가 늘 보임 (이미 고른 노래가 나오는 중이면 숨김) */
+function pkNeed(){ return PICK.on && PICK.set.length > 0 && (!(LP.on && LP.fromPick) || PICK.set.some(function(i){ return LP.list.indexOf(LIST[i]) < 0; })); }
+function pkGoShow(){
+  var on = pkNeed(); document.body.classList.toggle('pkOn', on);
+  if (on) Array.prototype.forEach.call(document.querySelectorAll('.pkGo'), function(b){ b.textContent = '▶ 고른 곡 시작하기 (' + PICK.set.length + '곡)'; });
+}
 function pickShow(){
+  pkGoShow();
   var b = $('pickBtn'), m = $('pickMsg'); if (!b || !m) return;
   b.textContent = PICK.on ? '✖ 고르기 끝내기' : '✅ 골라서 듣기'; b.className = 'btn ' + (PICK.on ? 'wine' : 'gold');
-  m.innerHTML = PICK.on ? ('<span class="pkh' + (PICK.set.length ? ' some' : '') + '">듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). </span><button class="btn gold" onclick="pickAll()">☑ 보이는 곡 전체 선택</button> ' + '<span class="pkn">' + (LP.on && LP.fromPick ? '아직 안 들은 노래' : '고른 노래') + ' <b>' + PICK.set.length + '곡</b></span> ' + (PICK.set.length ? '<button class="btn gold" onclick="lpPlayPicked()">▶ 고른 노래 듣기</button> <button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button> <button class="btn gold" onclick="favEdit(true)">💖 듣고싶은에 넣기</button> <button class="btn ghost" onclick="favEdit(false)">💔 듣고싶은에서 빼기</button>' : '')) : '';
+  var n = PICK.set.length;
+  m.innerHTML = PICK.on ? ('<span class="pkh' + (n ? ' some' : '') + '">듣고 싶은 노래를 눌러 고르세요 (다시 누르면 빠져요). </span>' +
+    '<span class="pkn">' + (LP.on && LP.fromPick ? '아직 안 들은 노래' : '고른 노래') + ' <b>' + n + '곡</b></span> ' +
+    (pkNeed() ? '<button class="btn gold pkTop" onclick="lpPlayPicked()">▶ 고른 곡 시작하기</button> ' : '') +
+    '<button class="btn ghost" onclick="pickAll()">☑ 보이는 곡 전체 선택</button> ' +
+    (n ? '<button class="btn ghost" onclick="pickToggle();pickToggle()">모두 빼기</button> <button class="btn ghost" onclick="favEdit(true)">💖 듣고싶은에 넣기</button> <button class="btn ghost" onclick="favEdit(false)">💔 듣고싶은에서 빼기</button>' : '')) : '';
 }
 function lpPlayShown(){
   var g = $('songGrid'); if (!g) return; var a = [];
@@ -1155,7 +1177,7 @@ function pfNext(){
 }
 function song(i){
   document.body.classList.remove('home'); var tb0 = $('ttBox'); if (tb0) document.body.appendChild(tb0);
-  if (LP.on) lpStop(); PICK.on = false; PICK.set = [];
+  if (LP.on) lpStop(); PICK.on = false; PICK.set = []; pkGoShow();
   mtStop(); kStopAll();
   var k = LIST[i]; K = {k:k, i:i, mel:null, mrUrl:null, U:[], run:false, done:false};
   $('view').innerHTML = '<div class="knav"><button class="homebtn" onclick="home()">🏠 처음으로</button>' + (nextIdx(i) >= 0 ? '<button class="homebtn" onclick="nlOpen(' + nextIdx(i) + ',1)">' + (NLMODE ? '다음 가사 없는 노래 ▶' : '다음 노래 ▶') + ' <small style="opacity:.7">' + esc(LIST[nextIdx(i)].title) + '</small></button>' : '') + '</div>' +
