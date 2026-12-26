@@ -379,17 +379,22 @@ body.pkOn #hBar .btn.gold.pkGo,body.pkOn #lpBar .btn.gold.pkGo{background:linear
 body.pkOn #hBar .pkGo{display:block;order:9;margin-left:auto;min-height:56px;padding:8px 34px;font-size:22px;font-weight:800;white-space:nowrap}
 body.pkOn #lpBar .pkGo{display:block;width:100%;max-width:1100px;margin:0 auto 10px;min-height:52px;font-size:20px;font-weight:800}
 body.pkOn.lpOn{padding-bottom:200px}body.pkOn.lpOn.lpLyOn{padding-bottom:370px}
-@media (min-width:1000px){body.pkOn #hBar .pkGo{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0}}
+@media (min-width:1300px){body.pkOn #hBar .pkGo{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0}}
 @media (max-width:999px){body.pkOn #hBar .btn:not(.pkGo){display:none}body.pkOn #hBar .pkGo{flex:1;margin:0}}
 @media (max-width:600px){body.pkOn #hBar .pkGo{font-size:20px;padding:8px 10px}.pkTop{display:none}}
+.pkHd{display:none}
+body.favHd .pkHd{display:inline-block;min-height:52px;padding:8px 26px;font-size:20px;font-weight:800;white-space:nowrap;margin:0 auto 0 18px}
+@media (max-width:999px){body.pkFav #hBar{flex-wrap:wrap}body.pkFav #hBar .btn:not(.pkGo){display:block}body.pkFav #hBar .pkGo{order:-1;flex:1 0 100%;margin-left:-60px}body.home.pkFav:not(.lpOn){padding-bottom:160px}}
+@media (max-width:999px) and (max-height:640px){body.pkFav #hBar .btn:not(.pkGo){display:none}body.pkFav #hBar .pkGo{margin-left:0;flex:1}body.home.pkFav:not(.lpOn){padding-bottom:90px}}
+@media (max-width:600px){body.favHd .lhead{flex-wrap:wrap}body.favHd .pkHd{order:3;width:100%;margin:10px 0 0}}
 </style>
 </head>
 <body>
 <script>window.INTRO = {name: 'main'};</script><script src="intro.js?v=9"></script>
 <div class="wrap">
-  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 고른 곡 시작</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
+  <header><div onclick="home()" style="cursor:pointer"><h1><span class="tn">음악다방 노래방</span></h1><div class="sub">반주에 맞춰 부르면 음정·박자를 듣고 점수를 매겨요 <span style="opacity:.6">· 버전 12월26일 고른 곡 시작2</span></div></div><div class="sp"></div><div class="hr"><button class="btn ghost" id="inBtn" onclick="introPlay()" title="인트로 다시 보기">🎬<span> 인트로 다시 보기</span></button><span class="mook" lang="en" onclick="ownTap()">Made by Mook</span></div></header>
   <div id="view"></div>
-  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><button class="btn gold pkGo" onclick="lpPlayPicked()"></button><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn gold pkGo" onclick="lpPlayPicked()"></button><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
+  <div class="ttSide r" id="ttBox" title="누르면 음악이 나와요"><div class="notes"><span style="--dx:-50px">♪</span><span style="--dx:30px">♫</span><span style="--dx:60px">♪</span></div><div class="tt3" onclick="ttTap()"><canvas id="tt3c"></canvas></div><div class="tt" onclick="ttTap()"><div class="deck"><div class="plat"><div class="rec"><div class="lab">노래방</div></div></div><div class="arm"><b></b><i></i><u></u></div><div class="knob"></div><div class="led"></div></div></div><div class="ttName" id="ttNamer"></div></div><div id="lpBar"><button class="btn gold pkGo" onclick="pkGoTap()"></button><div id="lpLy"><div class="lycur" id="lpCur"></div><div class="lynext" id="lpNext"></div></div><div id="lpCtl"></div></div><div id="hBar"><button class="btn gold pkGo" onclick="pkGoTap()"></button><button class="btn soft" onclick="scrollTo({top:0});$('fT')&amp;&amp;$('fT').focus()">🔍 노래 찾기</button><button class="btn soft" onclick="iniGo(1)">가나다</button><button class="btn soft" onclick="songNew()">💖 듣고싶은</button></div><button id="fsBtn" title="전체화면" onclick="fsToggle()">⛶</button>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbzSRqfqAQ-dtF7ojifWFa0SbC3bTnJ7Cyc10kIloxk8FXjtLULKvDsS0b9VZyFKmDNS/exec';
@@ -426,7 +431,7 @@ function favEdit(add){
     .catch(function(e){ if (m) m.innerHTML = '⚠ 저장하지 못했어요 (' + (e && e.message || e) + '). 잠시 뒤 다시 해 주세요.'; });
 }
 var FAVMODE = false;
-function songNew(){ NLMODE = false; fClear(); FAVMODE = true; songShow(isNew, '💖 듣고싶은'); if ($('sMsg') && LIST.filter(isNew).length) $('sMsg').textContent += ' — 🎧 전부 음악 틀어줘를 누르면 이 곡들만 나와요'; }
+function songNew(){ NLMODE = false; fClear(); FAVMODE = true; songShow(isNew, '💖 듣고싶은'); }
 /* 곡별 시대(10년 단위)·장르(번호 묶음) */
 var GEN = ["발라드", "댄스", "락·밴드", "힙합", "R&B·소울", "포크·통기타", "트로트", "인디·어쿠스틱", "OST", "팝송", "클래식", "재즈", "샹송", "뉴에이지·연주곡", "영화음악·뮤지컬", "동요", "캐롤", "발레", "팝페라"];
 var MOODS = ["비 오는 날", "겨울·눈", "봄", "여름·바다", "가을", "사랑·설렘", "이별·슬픔", "추억·그리움", "신나는", "잔잔한·휴식", "카페", "드라이브·여행", "아침", "밤·새벽", "응원·희망", "위로", "축하·결혼", "가족", "우정", "술 한잔", "크리스마스", "태교·아이", "집중·공부"];
@@ -550,7 +555,7 @@ function home(){
         '</div><div class="sbtns">' +
           '<button class="btn gold" onclick="songFilter()">🔍 찾기</button><button class="btn soft" onclick="songAll()">전체 보기</button>' +
           '<button class="btn soft" onclick="lpPlayShown()">🎧 전부 음악 틀어줘</button><button class="btn gold" id="pickBtn" onclick="pickToggle()">✅ 골라서 듣기</button>' + '<button class="btn soft" id="favBtn" onclick="songNew()">💖 듣고싶은 (' + LIST.filter(isNew).length + '곡)</button>' + '<button class="btn soft" onclick="songLatest()">🆕 최신가요 (' + LIST.filter(isLatest).length + '곡)</button>' + '<button class="btn soft sfull" id="nlBtn" onclick="songNoLyr()">📝 가사 없는 곡만 보기 (' + LIST.filter(noLyr).length + '곡)</button>' +
-        '</div><div class="msg" id="pfBox"></div></div><div id="ttSlot"></div></div><div id="iniBar" aria-label="첫 글자로 찾기"></div><div class="lhead"><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><span class="note">⬆ 표시는 그 노래에서 가장 높은 음이에요</span></div><div class="msg" id="pickMsg"></div>';
+        '</div><div class="msg" id="pfBox"></div></div><div id="ttSlot"></div></div><div id="iniBar" aria-label="첫 글자로 찾기"></div><div class="lhead"><div class="msg" id="sMsg">전체 ' + LIST.length + '곡</div><button class="btn gold pkHd" onclick="favPlay()"></button><span class="note">⬆ 표시는 그 노래에서 가장 높은 음이에요</span></div><div class="msg" id="pickMsg"></div>';
       h += '<div class="grid" id="songGrid">' + LIST.map(function(k, i){ return '<button class="card" data-i="' + i + '" onclick="cardTap(' + i + ')"><div class="em">' + (isNew(k) ? '💖' : '🎵') + '</div><b class="bno">' + bookNoS(k) + '</b><div class="nm"><span class="tt1">' + esc(k.title) + '</span></div><div class="ln"><span class="ct">' + esc(k.artist) + '</span>' + eraTag(k) + hiCard(k) + '</div></button>'; }).join('') + '</div>';
     }
     h += '<div class="panel"><b style="font-size:19px">🎙 마이크 시험</b><div class="note">처음 쓰는 기기에서는 먼저 눌러 보세요. 말하거나 노래하면 막대가 움직이고 음 이름이 나오면 정상이에요.</div>' +
@@ -564,7 +569,7 @@ function home(){
   });
 }
 function sNorm(x){ return String(x || '').toLowerCase().replace(/[\s()\[\]'".,!?~\-]/g, ''); }
-function songShow(test, label){ STARTMODE = false;
+function songShow(test, label){ STARTMODE = false; setTimeout(pkGoShow, 0);
   var g = $('songGrid'); if (!g) return; var n = 0;
   Array.prototype.forEach.call(g.children, function(c){ var ok = test(LIST[+c.dataset.i]); c.style.display = ok ? '' : 'none'; if (ok) n++; });
   $('sMsg').textContent = n ? label + ' ' + n + '곡' : label + ' — 찾는 노래가 없어요. 글자를 줄여서 다시 찾아 보세요.';
@@ -638,7 +643,7 @@ function iniShow(){ iniOrder(INI.by === 'A'); iniDraw(); var u = INI.s ? INI.sub
   var g = $('songGrid').getBoundingClientRect().top; if (INI.s || !INI.subs.length) { if (g > innerHeight * .55 || g < 60) scrollTo({top:g + scrollY - 92, behavior:'smooth'}); return; } iniGo(); }
 function iniGo(f){ var t = $('iniBar').getBoundingClientRect().top; if (f || t < 0 || t > innerHeight * .45) scrollTo({top:Math.max(0, t + scrollY - 10), behavior:'smooth'}); }
 function songStart(){ NLMODE = false; FAVMODE = false; fClear(); if (!$('songGrid')) return; var n = LIST.filter(isNew).length; NOSCROLL = true; songShow(isNew, '💖 듣고싶은'); NOSCROLL = false; STARTMODE = true; if (!n) $('sMsg').textContent = '위에서 노래를 찾거나 묶음 단추를 눌러 주세요'; }
-function songAll(){ STARTMODE = false; NLMODE = false; FAVMODE = false; fClear(); var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
+function songAll(){ STARTMODE = false; setTimeout(pkGoShow, 0); NLMODE = false; FAVMODE = false; fClear(); var g = $('songGrid'); if (!g) return; Array.prototype.forEach.call(g.children, function(c){ c.style.display = ''; }); $('sMsg').textContent = '전체 ' + LIST.length + '곡'; }
 function keyView(err){
   $('view').innerHTML = '<div class="panel"><b style="font-size:20px">🔑 열쇠가 필요해요</b><div class="note">Claude가 알려 준 노래방 열쇠를 넣어 주세요. 한 번 넣으면 이 기기에서는 다시 묻지 않아요.</div>' +
     (err ? '<div class="note" style="color:var(--bad)">' + esc(err) + '</div>' : '') +
@@ -962,9 +967,18 @@ function pickAll(){
 function pickToggle(){ PICK.on = !PICK.on; if (!PICK.on) { PICK.set = []; Array.prototype.forEach.call(document.querySelectorAll('#songGrid .card.pick'), function(c){ c.classList.remove('pick'); }); } pickShow(); }
 /* 고른 곡 시작하기: 곡을 하나라도 고르면 화면 맨 아래에 큰 단추가 늘 보임 (이미 고른 노래가 나오는 중이면 숨김) */
 function pkNeed(){ return PICK.on && PICK.set.length > 0 && (!(LP.on && LP.fromPick) || PICK.set.some(function(i){ return LP.list.indexOf(LIST[i]) < 0; })); }
+/* 💖 듣고싶은 화면(첫 화면 포함)에서도 같은 금색 단추로 바로 시작 */
+function favNeed(){ return !PICK.on && !!$('songGrid') && (FAVMODE || STARTMODE) && LIST.some(isNew); }
 function pkGoShow(){
-  var on = pkNeed(); document.body.classList.toggle('pkOn', on);
-  if (on) Array.prototype.forEach.call(document.querySelectorAll('.pkGo'), function(b){ b.textContent = '▶ 고른 곡 시작하기 (' + PICK.set.length + '곡)'; });
+  var pick = pkNeed(), fav = !pick && favNeed(), low = pick || (fav && (!LP.on || (FAVMODE && !LP.fav))), n = pick ? PICK.set.length : fav ? LIST.filter(isNew).length : 0, t = '▶ 고른 곡 시작하기 (' + n + '곡)';
+  document.body.classList.toggle('pkOn', low); document.body.classList.toggle('pkFav', low && fav); document.body.classList.toggle('favHd', fav);
+  if (low) Array.prototype.forEach.call(document.querySelectorAll('.pkGo'), function(b){ b.textContent = t; });
+  if (fav) Array.prototype.forEach.call(document.querySelectorAll('.pkHd'), function(b){ b.textContent = t; });
+}
+function pkGoTap(){ if (pkNeed()) lpPlayPicked(); else favPlay(); }
+function favPlay(){
+  var a = []; LIST.forEach(function(k, i){ if (isNew(k)) a.push(i); }); if (!a.length) return;
+  lpPlay(a, '듣고싶은'); LP.fav = true; pkGoShow();
 }
 function pickShow(){
   pkGoShow();
@@ -995,7 +1009,7 @@ function lpPick(k, on){   // 골라서 듣기: 다 들은 노래는 고른 표�
   var c = lpCard(k); if (c) c.classList.toggle('pick', on); pickShow();
 }
 function lpPlay(idx, label){
-  kStopAll(); mtStop(); LP.fromPick = false;
+  kStopAll(); mtStop(); LP.fromPick = false; LP.fav = false; setTimeout(pkGoShow, 0);
   LP.list = idx.map(function(i){ return LIST[i]; }); LP.label = label || ''; LP.pos = 0; LP.on = true; LP.next = null; LP.pre = {}; LP.chain = null;
   if (LP.shuffle) lpShuffleList();
   if (!LP.el) { LP.el = new Audio(); LP.el.preload = 'auto'; LP.el.onended = lpEnded; LP.el.ontimeupdate = lpTick; LP.el.onerror = function(){ if (LP.on && LP.el.getAttribute('src')) lpBad('err'); }; LP.el.onplaying = function(){ LP.ok = LP.seq; LP.st = ''; lpShow(); lpLyTick(); }; }
@@ -1115,7 +1129,7 @@ function lpGo(d){
 }
 function lpToggle(){ if (!LP.el) return; if (LP.done) return lpRestart(); if (LP.el.paused) { LP.blocked = false; LP.el.play().catch(function(){}); } else LP.el.pause(); lpShow(); lpLyTick(); }
 function lpShuf(){ LP.shuffle = !LP.shuffle; if (LP.shuffle) { lpShuffleList(); LP.next = null; LP.pre = {}; LP.chain = null; lpPre(); } lpShow(); }
-function lpStop(){ LP.on = false; LP.fromPick = false; setTimeout(function(){ lpMark(); pickShow(); }, 0); LP.pre = {}; LP.chain = null; LP.seq++; clearTimeout(LP.wd); LP.ly = null; document.body.classList.remove('lpLyOn'); if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
+function lpStop(){ LP.on = false; LP.fromPick = false; LP.fav = false; setTimeout(function(){ lpMark(); pickShow(); }, 0); LP.pre = {}; LP.chain = null; LP.seq++; clearTimeout(LP.wd); LP.ly = null; document.body.classList.remove('lpLyOn'); if (LP.el) { LP.el.pause(); LP.el.removeAttribute('src'); try { LP.el.load(); } catch (e) {} } if (LP.url) { URL.revokeObjectURL(LP.url); LP.url = null; } document.body.classList.remove('lpOn'); var b = $('lpBar'); if (b) b.style.display = 'none'; }
 function lpSeek(v){ if (LP.el && LP.el.duration) { LP.el.currentTime = LP.el.duration * v / 1000; var c = $('lpCur'); if (c) c.dataset.li = '-'; lpLyTick(); } }
 function lpTick(){ var s = $('lpSeek'), t = $('lpTime'); if (!s || !LP.el || !LP.el.duration) return; s.value = Math.round(LP.el.currentTime / LP.el.duration * 1000); t.textContent = fmt(LP.el.currentTime) + ' / ' + fmt(LP.el.duration); }
 function lpShow(){
