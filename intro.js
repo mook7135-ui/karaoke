@@ -23,6 +23,9 @@
     '#intro.p .inSkip{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}' +
     '#intro.p .inSnd{top:auto;right:auto;left:calc(14px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}' +
     '#intro.p .inGo{right:auto;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom))}' +
+    /* 전체화면 단추(2026-12-27): 앱 화면의 ⛶ 와 같은 왼쪽 아래. 세로판에서는 소리 단추를 그 오른쪽으로 민다 */
+    '#intro .inFs{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;border:1px solid #e6bd66;border-radius:12px;background:rgba(29,13,8,.82);color:#ffdf9c;font-size:23px;font-weight:400}#intro .inFs:focus-visible{outline:3px solid #ffdf9c;outline-offset:2px}' +
+    '#intro.p .inFs~.inSnd{left:calc(70px + env(safe-area-inset-left))}' +
     '@media (max-height:500px){#intro .inGo{font-size:20px;padding:15px 22px}}' +
     'body.introOn{overflow:hidden}' +
     '#inBtn{white-space:nowrap;padding:12px 16px;font-size:17px}body:not(.home) #inBtn{display:none}@media (max-width:700px){#inBtn span{display:none}#inBtn{padding:10px 12px;font-size:22px}}';
@@ -107,11 +110,16 @@
     document.removeEventListener('keydown', key, true); document.body.classList.remove('introOn'); b.classList.add('out');
     var n = 0, f = setInterval(function(){ n++; try { v.volume = Math.max(0, 1 - n / 13); } catch (e) {} if (n >= 13) { clearInterval(f); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} b.remove(); if (resume) { var r = resume; resume = null; try { r.play().catch(function(){}); } catch (e) {} } } }, 60);
   }
-  function key(e){ if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } }
+  function fsOk(){ var r = document.documentElement; return !MOM && !!(r.requestFullscreen || r.webkitRequestFullscreen); }   /* 전체화면이 안 되는 기기(아이폰)에는 단추를 보이지 않음 */
+  function fsTap(e){   /* 영상은 그대로 이어지고 화면만 커졌다 작아졌다 함 */
+    e.stopPropagation(); guard = Date.now() + 500; this.blur(); var r = document.documentElement, p;
+    try { p = (document.fullscreenElement || document.webkitFullscreenElement) ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (r.requestFullscreen || r.webkitRequestFullscreen).call(r); if (p && p.catch) p.catch(function(){}); } catch (x) {}
+  }
+  function key(e){ if (e.target && e.target.className === 'inFs' && e.key !== 'Escape') return; if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } }
   function open(){
     if (box) return;
     var sh = shape(), me = box = document.createElement('div'); box.id = 'intro'; if (sh === 'P') box.className = 'p';
-    box.innerHTML = '<div class="inPic" style="background-image:url(' + base(sh) + '.jpg?v=' + VER + ')"></div><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><canvas></canvas><button class="inGo">▶ 눌러서 시작</button><button class="inSkip">건너뛰기 ▶</button><button class="inSnd">🔊 소리 켜고 보기</button>';
+    box.innerHTML = '<div class="inPic" style="background-image:url(' + base(sh) + '.jpg?v=' + VER + ')"></div><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><canvas></canvas><button class="inGo">▶ 눌러서 시작</button><button class="inSkip">건너뛰기 ▶</button>' + (fsOk() ? '<button class="inFs" title="전체화면" aria-label="전체화면">⛶</button>' : '') + '<button class="inSnd">🔊 소리 켜' + (sh === 'P' ? '기' : '고 보기') + '</button>';
     document.body.appendChild(box); document.body.classList.add('introOn');
     var v = vid = box.querySelector('video');
     var cv = box.querySelector('canvas'), g = cv.getContext('2d'); cv.width = sh === 'P' ? 1080 : 1920; cv.height = sh === 'P' ? 1920 : 1080;
@@ -122,6 +130,7 @@
     box.onclick = function(){ if (Date.now() <= guard) return; if (me.classList.contains('wait')) loud(); else close(); };
     box.querySelector('.inGo').onclick = loud; box.querySelector('.inSnd').onclick = loud;
     box.querySelector('.inSkip').onclick = function(e){ e.stopPropagation(); close(); };
+    var fb = box.querySelector('.inFs'); if (fb) fb.onclick = fsTap;
     document.addEventListener('keydown', key, true);
     v.onplaying = function(){ clearTimeout(timer); me.classList.remove('wait'); me.classList.add('on'); };
     v.onpause = function(){ setTimeout(function(){ if (vid === v && v.paused && !v.ended && me.classList.contains('on')) blocked(); }, 600); };   /* 보는 중 기기가 멈춘 경우 */
