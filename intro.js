@@ -70,11 +70,10 @@
     g.lineWidth = Math.max(1.6, w * .013); g.strokeStyle = 'rgb(' + Math.round(26 + 150 * b) + ',' + Math.round(16 + 105 * b) + ',' + Math.round(18 + 48 * b) + ')'; g.globalAlpha = al; g.beginPath(); g.moveTo(X - d, top); g.lineTo(X - d, Y + h * .12); g.moveTo(X + d, top); g.lineTo(X + d, Y + h * .12); g.stroke();
     g.fillStyle = 'rgba(8,2,4,.4)'; g.fillRect(X - w / 2 + w * .035, Y + w * .045, w * .97, h * .98);
     g.drawImage(PLATE.dk, X - w / 2, Y, w, h); g.globalAlpha = al * b * .94; g.drawImage(PLATE.im, X - w / 2, Y, w, h); }
-  /* 제목 Vinyl / Lounge: 뒤 불빛을 먼저, 글자를 나중에 그려 좁은 틈이 살아 있게 한다. 그 아래 작은 한글 이름 */
+  /* 제목 Vinyl / Lounge: 뒤 불빛을 먼저, 글자를 나중에 그려 좁은 틈이 살아 있게 한다. 아래 작은 한글 이름은 2026-12-28에 뺐다(사용자 요청) */
   function logo(g, x, y1, y2, z, y3, zs, t, f, c){
     var o = {sp:0, step:.09, dur:1.3, c:c};
     ['vinylS', 'vinyl'].forEach(function(n){ text(g, n, TX[5], x - (c ? 0 : z * .02), y1, z, t, 20.3, 99, f, o); text(g, n, TX[6], x - (c ? 0 : z * .02), y2, z, t, 20.8, 99, f, o); });
-    text(g, SM, TX[7], x, y3, zs, t, 22, 99, f, {sp:5, step:.07, dur:1.1, c:c});
   }
   function draw(g, sh, t){
     var W = g.canvas.width, P = sh === 'P', f = 1 - Math.max(1 - sm(t / 1.2), sm((t - 29.2) / 1.1)), a1 = (1 - sm((t - 8.3) / .85)) * f, a2 = (1 - sm((t - 14.5) / .85)) * f, F = FONTS[fi][0], T = SPR[F].px * (MOM ? 1.22 : 1);
